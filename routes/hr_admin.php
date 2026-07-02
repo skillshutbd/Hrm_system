@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\HrAdmin\HrAdminController; 
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\ProfileController;
+
 
 
 Route::get('/hr_admin/dashboard', [HrAdminController::class, 'dashboard'])->name('hr_admin.dashboard');
@@ -23,6 +25,8 @@ Route::get('/hr_admin/employee/{employee}', [EmployeeController::class, 'show'])
 Route::get('/hr_admin/employee/{employee}/edit', [EmployeeController::class, 'edit'])->name('hr_admin.employee.edit');
 Route::put('/hr_admin/employee/{employee}', [EmployeeController::class, 'update'])->name('hr_admin.employee.update');
 Route::delete('/hr_admin/employee/{employee}', [EmployeeController::class, 'destroy'])->name('hr_admin.employee.destroy');
+
+Route::get('/hr_admin/leave',[LeaveController::class,'create'])->name('hr_admin.leave.create');
 
 
 

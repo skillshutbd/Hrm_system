@@ -111,6 +111,8 @@ class LeaveController extends Controller
 
         $leave = Leave::create([
             'employee_id'   => $employee->id,
+             'requester_type' => 'employee',   // ← নতুন লাইন
+    'requester_id'   => $employee->id, // ← নতুন লাইন
             'leave_type_id' => $validated['leave_type_id'],
             'from_date'     => $validated['from_date'],
             'to_date'       => $validated['to_date'],

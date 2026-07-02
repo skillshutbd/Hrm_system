@@ -6,6 +6,8 @@ use App\Http\Controllers\TeamLead\TeamLeadController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TeamLead\TlNotificationController;
+use App\Http\Controllers\TeamLead\LeaveController;
+
 
 Route::get('/teamleads/dashboard',[TeamLeadController::class,'dashboard'])->name('team_lead.dashboard');
 Route::get('/teamleads/members',[TeamLeadController::class,'memberIndex'])->name('team_lead.memberIndex');
@@ -13,6 +15,8 @@ Route::get('/teamleads/members',[TeamLeadController::class,'memberIndex'])->name
 Route::post('/teamlead/logout',[AdminAuthController::class,'logout'])->name('team_lead.logout');
 
 Route::get('/teamlead/profile',[ProfileController::class,'profile'])-> name('team_lead.profile');
+
+Route::get('/teamlead/leave',[LeaveController::class,'create'])->name('team_lead.leave.create');
 
 Route::get('/team_lead/recommend_index',[TeamLeadController::class,'recommend_index'])-> name('team_lead.index');
 

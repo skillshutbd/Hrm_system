@@ -6,6 +6,7 @@ use App\Models\LeaveNotification;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,7 +49,16 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Paginator::useBootstrapFive();
+
+        Relation::morphMap([
+    'employee' => \App\Models\Employee::class,
+    'tl'       => \App\Models\Tl::class,
+    'hr'       => \App\Models\HrAdmin::class,
+]);
     }
+
+    
+    
 
     
 }

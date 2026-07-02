@@ -259,6 +259,16 @@
     </div>
 </div>
 
+  {{-- CTA card --}}
+        <div class="cta-card">
+            <span class="cta-icon"><i class="bi bi-send-fill"></i></span>
+            <div class="cta-title">Planning a getaway?</div>
+            <div class="cta-sub">Request your leave now to ensure timely approvals and smooth project handovers.</div>
+            <a href="{{ route('hr_admin.leave.create') }}" class="btn-submit-request">
+                <i class="bi bi-plus-circle"></i> Submit New Request
+            </a>
+        </div>
+
 {{-- Approval Queue + Activity Log --}}
 <div class="row g-3 g-md-4 mb-4">
 
