@@ -325,6 +325,16 @@
                                         <i class="bi bi-eye"></i> View
                                     </a>
                                 </div>
+                                <form method="POST"
+                                    action="{{ route('hr.leave.destroy', $leave->id) }}"
+                                    style="flex:1 1 auto;"
+                                    onsubmit="return confirm('Are you sure you want to delete this leave request?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-reject w-100">
+                                        Delete
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                         @empty

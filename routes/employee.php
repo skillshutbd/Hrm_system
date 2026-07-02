@@ -21,6 +21,10 @@ Route::post('/employee/logout', [AdminAuthController::class, 'logout'])->name('e
 Route::get('/employee/leave',[LeaveController::class,'create'])->name('employee.leave.create');
 Route::post('/employee/leave_request',[LeaveController::class,'store'])->name('employee.leave_request.store');
 });
+
+Route::get('/leave/{leave}/edit', [LeaveController::class, 'edit'])->name('employee.leave.edit');
+Route::put('/leave/{leave}', [LeaveController::class, 'update'])->name('employee.leave.update');
+
 Route::get('/leave/notifications', [EmployeeController::class, 'notificationsIndex'])->name('employee.notifications.index');
 
 Route::patch('/employee/notifications/{id}/read', [EmployeeController::class, 'markNotificationRead'])

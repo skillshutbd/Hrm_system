@@ -227,6 +227,30 @@
     }
     .btn-action-dot:hover { background: #F4F4F0; color: #1A1A1A; }
 
+    /* Edit button + countdown (new) */
+    .btn-edit-leave {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #FFF3EE;
+        color: #FF5E2B;
+        border: 1px solid rgba(255, 94, 43, 0.2);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+    .btn-edit-leave:hover { background: #FF5E2B; color: #fff; }
+    .edit-window-timer {
+        font-size: 0.66rem;
+        color: #D97706;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
     /* CTA card */
     .cta-card {
         background: #FF5E2B;
@@ -864,62 +888,102 @@
         </div>
 
         {{-- Recent Leave History --}}
-        <div class="history-card">
-            <div class="d-flex justify-content-between align-items-center">
-                <span class="history-title">Recent Leave History</span>
-                <a href="{{route('employee.leave.history')}}" class="view-all-link">View All History</a>
-            </div>
+        {{-- Recent Leave History --}}
+<div class="history-card">
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="history-title">Recent Leave History</span>
+        <a href="{{ route('employee.leave.history') }}" class="view-all-link">View All History</a>
+    </div>
 
-            <div class="table-responsive">
-                <table class="history-table">
-                    <thead>
-                        <tr>
-                            <th>Leave Type</th>
-                            <th>Duration</th>
-                            <th>Dates</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($recentLeaves ?? [] as $leave)
-                        <tr>
-                            <td style="font-weight:600;">{{ $leave->leaveType->name ?? 'N/A' }}</td>
-                            <td style="color:#7F7F7F;">{{ $leave->duration }} {{ $leave->duration == 1 ? 'Day' : 'Days' }}</td>
-                            <td style="color:#7F7F7F;">
-                                @if($leave->from_date === $leave->to_date)
-                                    {{ \Carbon\Carbon::parse($leave->from_date)->format('M d, Y') }}
-                                @else
-                                    {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
-                                    {{ \Carbon\Carbon::parse($leave->to_date)->format('M d, Y') }}
-                                @endif
-                            </td>
-                            <td>
-                                @php
-                                    $st = $leave->status ?? 'pending';
-                                    $cls = match($st) {
-                                        'approved' => 'status-approved',
-                                        'rejected' => 'status-rejected',
-                                        default    => 'status-pending',
-                                    };
-                                @endphp
-                                <span class="leave-status-pill {{ $cls }}">
-                                    {{ ucfirst($st) }}
-                                </span>
-                            </td>
-                            <td>
+    <div class="table-responsive">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Leave Type</th>
+                    <th>Duration</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($recentLeaves ?? [] as $leave)
+                    @php
+                        $editExpiresAt = $leave->created_at
+                            ? $leave->created_at->copy()->addHour()
+                            : null;
+
+                        $minutesLeft = $editExpiresAt
+                            ? max(0, now()->diffInMinutes($editExpiresAt, false))
+                            : 0;
+
+                        $canEdit = ($leave->status ?? 'pending') === 'pending'
+                            && ($leave->tl_status ?? 'pending') === 'pending'
+                            && $editExpiresAt
+                            && now()->lt($editExpiresAt);
+
+                        $timerLabel = $minutesLeft >= 60
+                            ? '1 hour left'
+                            : ($minutesLeft <= 0 ? '<1 min left' : $minutesLeft . ' min left');
+
+                        $st = $leave->status ?? 'pending';
+                        $cls = match($st) {
+                            'approved' => 'status-approved',
+                            'rejected' => 'status-rejected',
+                            default    => 'status-pending',
+                        };
+                    @endphp
+
+                    <tr>
+                        <td style="font-weight:600;">{{ $leave->leaveType->name ?? 'N/A' }}</td>
+
+                        <td style="color:#7F7F7F;">
+                            {{ $leave->duration }} {{ $leave->duration == 1 ? 'Day' : 'Days' }}
+                        </td>
+
+                        <td style="color:#7F7F7F;">
+                            @if($leave->from_date === $leave->to_date)
+                                {{ \Carbon\Carbon::parse($leave->from_date)->format('M d, Y') }}
+                            @else
+                                {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
+                                {{ \Carbon\Carbon::parse($leave->to_date)->format('M d, Y') }}
+                            @endif
+                        </td>
+
+                        <td>
+                            <span class="leave-status-pill {{ $cls }}">
+                                {{ ucfirst($st) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            @if($canEdit)
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <a href="{{ route('employee.leave.edit', $leave->id) }}"
+                                       class="btn-edit-leave"
+                                       title="Edit leave request">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+
+                                    <span class="edit-window-timer"
+                                          data-expires="{{ $editExpiresAt->toIso8601String() }}">
+                                        {{ $timerLabel }}
+                                    </span>
+                                </div>
+                            @else
                                 <button class="btn-action-dot">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
-                            </td>
-                        </tr>
-                        @empty
-                        @foreach([
-                            ['Annual Leave',  '5 Days', 'Dec 24 - Dec 28, 2023', 'approved'],
-                            ['Casual Leave',  '1 Day',  'Nov 15, 2023',          'approved'],
-                            ['Sick Leave',    '2 Days', 'Oct 02 - Oct 03, 2023', 'rejected'],
-                            ['Annual Leave',  '3 Days', 'Sep 10 - Sep 12, 2023', 'pending'],
-                        ] as [$type, $dur, $dates, $status])
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    @foreach([
+                        ['Annual Leave',  '5 Days', 'Dec 24 - Dec 28, 2023', 'approved'],
+                        ['Casual Leave',  '1 Day',  'Nov 15, 2023',          'approved'],
+                        ['Sick Leave',    '2 Days', 'Oct 02 - Oct 03, 2023', 'rejected'],
+                        ['Annual Leave',  '3 Days', 'Sep 10 - Sep 12, 2023', 'pending'],
+                    ] as [$type, $dur, $dates, $status])
                         <tr>
                             <td style="font-weight:600;">{{ $type }}</td>
                             <td style="color:#7F7F7F;">{{ $dur }}</td>
@@ -935,12 +999,12 @@
                                 </button>
                             </td>
                         </tr>
-                        @endforeach
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    @endforeach
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 
     </div>
 
@@ -983,5 +1047,52 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+function formatEditTimeLeft(ms) {
+    const totalSeconds = Math.ceil(ms / 1000);
+
+    if (totalSeconds <= 0) {
+        return null;
+    }
+
+    if (totalSeconds < 60) {
+        return '<1 min left';
+    }
+
+    const minutes = Math.ceil(totalSeconds / 60);
+
+    if (minutes >= 60) {
+        return '1 hour left';
+    }
+
+    return minutes + ' min left';
+}
+
+function updateEditTimers() {
+    document.querySelectorAll('.edit-window-timer').forEach(function (el) {
+        const expires = new Date(el.dataset.expires).getTime();
+        const diff = expires - Date.now();
+        const label = formatEditTimeLeft(diff);
+
+        if (!label) {
+            const cell = el.closest('td');
+
+            if (cell) {
+                cell.innerHTML = '<button class="btn-action-dot"><i class="bi bi-three-dots-vertical"></i></button>';
+            }
+
+            return;
+        }
+
+        el.textContent = label;
+    });
+}
+
+updateEditTimers();
+setInterval(updateEditTimers, 30000);
+</script>
+@endpush
 
 @endsection

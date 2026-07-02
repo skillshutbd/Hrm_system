@@ -32,6 +32,7 @@ Route::get('/employee/export-csv', [EmployeeController::class, 'exportCsv'])->na
  Route::get('/hr_admin/employee-leave', [HrAdminController::class, 'employee_leave'])->name('hr_admin.employee_leave.index');
 Route::get('/leave/{leave}', [HrAdminController::class, 'show_leave'])
     ->name('hr.leave.show');
+    Route::delete('/leave/{leave}', [HrAdminController::class, 'destroy_leave'])->name('hr.leave.destroy');
 
  Route::get('/leave/export-csv', [HrAdminController::class, 'exportLeaveCsv'])->name('hr_admin.leave.export-csv');
 // Team Lead Assignment Route for HR Admin

@@ -8,6 +8,7 @@ use App\Models\LeaveType;
 use App\Models\LeaveNotification;
 use App\Models\Tl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LeaveController extends Controller
 {
@@ -138,4 +139,83 @@ class LeaveController extends Controller
             ->route('employee.dashboard')
             ->with('success', 'Leave request submitted successfully.');
     }
+
+
+    public function edit(Leave $leave)
+    {
+        $employee = auth('employee')->user();
+
+        // অন্য কারো leave edit করার চেষ্টা ঠেকান
+        abort_if($leave->employee_id !== $employee->id, 403);
+
+        $this->authorizeEditWindow($leave);
+
+        $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+        return view('employee.leave.edit', compact('leave', 'leaveTypes'));
+    }
+
+    protected function authorizeEditWindow(Leave $leave)
+    {
+        if ($leave->status !== 'pending') {
+            abort(403, 'Only pending leave requests can be edited.');
+        }
+
+        if ($leave->to_date && \Carbon\Carbon::parse($leave->to_date)->isPast()) {
+            abort(403, 'Cannot edit a leave request for past dates.');
+        }
+
+        return true;
+    }
+
+    public function update(Request $request, Leave $leave)
+{
+    $employee = auth('employee')->user();
+
+    abort_if($leave->employee_id !== $employee->id, 403);
+
+    $this->authorizeEditWindow($leave);
+
+    $validated = $request->validate([
+        'leave_type_id' => 'required|exists:leave_types,id',
+        'from_date'     => 'required|date',
+        'to_date'       => 'required|date|after_or_equal:from_date',
+        'reason' => [
+            'required',
+            'string',
+            'max:1000',
+            function ($attribute, $value, $fail) {
+                $wordCount = str_word_count(trim($value));
+                if ($wordCount > 5) {
+                    $fail('The reason must contain at least 5 words.');
+                }
+            },
+        ],
+        'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+    ]);
+
+    if ($request->hasFile('attachment')) {
+        // পুরনো attachment থাকলে মুছে ফেলুন
+        if ($leave->attachment) {
+            \Storage::disk('public')->delete($leave->attachment);
+        }
+        $validated['attachment'] = $request->file('attachment')->store('leave_attachments', 'public');
+    }
+
+    $from     = \Carbon\Carbon::parse($validated['from_date']);
+    $to       = \Carbon\Carbon::parse($validated['to_date']);
+    $duration = 0;
+    $current  = $from->copy();
+    while ($current <= $to) {
+        if (!$current->isWeekend()) $duration++;
+        $current->addDay();
+    }
+    $validated['duration'] = $duration;
+
+    $leave->update($validated);
+
+    return redirect()
+        ->route('employee.dashboard')
+        ->with('success', 'Leave request updated successfully.');
+}
 }

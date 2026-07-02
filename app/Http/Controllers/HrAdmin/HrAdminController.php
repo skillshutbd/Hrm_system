@@ -105,6 +105,14 @@ public function show_leave(Leave $leave)
     return view('hr.leave.show', compact('leave'));
 }
 
+public function destroy_leave(Leave $leave)
+{
+    $leave->delete();
+
+    return redirect()->route('hr_admin.dashboard')
+        ->with('success', 'Leave request deleted successfully.');
+}
+
 public function exportLeaveCsv()
 {
     $query = Leave::with(['employee.department', 'leaveType'])->latest();
