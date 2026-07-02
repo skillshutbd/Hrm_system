@@ -1,4 +1,4 @@
-@extends('admin.layouts.admin')
+@extends('hr.layouts.hr')
 
 @section('title', 'Employee Profile - Skills Hut Ltd')
 
@@ -136,11 +136,11 @@
     </div>
 
     <div class="d-flex gap-2">
-        <a href="{{ route('admin.employee.index') }}" class="btn-back d-flex align-items-center gap-2">
+        <a href="{{ route('hr_admin.employee.index') }}" class="btn-back d-flex align-items-center gap-2">
             <i class="bi bi-arrow-left"></i> Back
         </a>
 
-        <a href="{{ route('admin.employee.edit', $employee->id) }}" class="btn-edit d-flex align-items-center gap-2">
+        <a href="{{ route('hr_admin.employee.edit', $employee->id) }}" class="btn-edit d-flex align-items-center gap-2">
             <i class="bi bi-pencil-square"></i> Edit
         </a>
     </div>
@@ -186,6 +186,11 @@
             <div class="info-row">
                 <div class="info-label">NID</div>
                 <div class="info-value">{{ $employee->nid ?? 'N/A' }}</div>
+            </div>
+
+             <div class="info-row">
+                <div class="info-label">Blood Group</div>
+                <div class="info-value">{{ $employee->blood_group ?? 'N/A' }}</div>
             </div>
 
             <div class="info-row">

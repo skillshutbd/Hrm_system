@@ -15,7 +15,9 @@ class Notification extends Model
         'requested_by',
         'message',
         'status',
-        'read_at'
+        'department_ids',   // ← যোগ করুন
+        'action',           // ← এটাও যোগ করুন (নিচে ব্যাখ্যা)
+        'read_at',
     ];
 
     public function employee()

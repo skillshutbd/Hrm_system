@@ -36,8 +36,7 @@ Route::get('/leave/{leave}', [HrAdminController::class, 'show_leave'])
  Route::get('/leave/export-csv', [HrAdminController::class, 'exportLeaveCsv'])->name('hr_admin.leave.export-csv');
 // Team Lead Assignment Route for HR Admin
 Route::get('/hr_admin/teamlead-assignment', [HrAdminController::class, 'teamLeadAssignment'])->name('hr_admin.teamlead_assignment');
-Route::post('/hr_admin/tl-assignment/{employee}/toggle', [EmployeeController::class, 'toggleTeamLead'])
-    ->name('hr_admin.tl-assignment.toggle');
+Route::post('/hr_admin/tl-assignment/{employee}/toggle', [EmployeeController::class, 'toggleTeamLead'])->name('hr_admin.teamlead_assignment.assign');
     Route::delete('/hr_admin/tl-request/{id}/cancel', [EmployeeController::class, 'cancelTlRequest'])->name('hr_admin.tl-request.cancel');
 
 

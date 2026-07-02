@@ -85,6 +85,25 @@
                             <input type="text" name="nid" class="form-control @error('nid') is-invalid @enderror" value="{{ old('nid') }}" placeholder="e.g. 1234567890" required>
                             @error('nid')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+
+                                               <div class="col-12 col-md-6">
+    <label class="form-label">NID <span class="text-danger">*</span></label>
+    <input type="text" name="nid" class="form-control @error('nid') is-invalid @enderror" value="{{ old('nid') }}" placeholder="e.g. 1234567890" required>
+    @error('nid')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+
+<div class="col-12 col-md-6">
+    <label class="form-label">Blood Group</label>
+    <select name="blood_group" class="form-control @error('blood_group') is-invalid @enderror">
+        <option value="">Select Blood Group</option>
+        @foreach(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bg)
+            <option value="{{ $bg }}" {{ old('blood_group') == $bg ? 'selected' : '' }}>
+                {{ $bg }}
+            </option>
+        @endforeach
+    </select>
+    @error('blood_group')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
                         <div class="col-12 col-md-6">
                             <label class="form-label">Email Address <span class="text-danger">*</span></label>
                             <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="john@skillshut.com" required>

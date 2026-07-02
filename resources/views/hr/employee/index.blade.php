@@ -64,6 +64,42 @@
     .pending-message { font-size: 0.82rem; color: #4A4A4A; }
     .pending-status { font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
 
+    /* Table View Styles */
+    .emp-table-wrap { background: #fff; border: 1px solid #E2E0DD; border-radius: 14px; overflow: hidden; }
+    .emp-table { width: 100%; border-collapse: collapse; }
+    .emp-table thead { background: #FAF9F6; border-bottom: 2px solid #E2E0DD; }
+    .emp-table th { padding: 14px 18px; text-align: left; font-size: 0.78rem; font-weight: 700; color: #7F7F7F; text-transform: uppercase; letter-spacing: 0.5px; }
+    .emp-table tbody tr { border-bottom: 1px solid #F4F4F0; transition: all 0.2s; }
+    .emp-table tbody tr:last-child { border-bottom: none; }
+    .emp-table tbody tr:hover { background: #FFF8F5; }
+    .emp-table td { padding: 16px 18px; vertical-align: middle; }
+    
+    .table-emp-info { display: flex; align-items: center; gap: 12px; }
+    .table-emp-photo { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; filter: grayscale(20%); }
+    .table-emp-name { font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 700; color: #1A1A1A; margin-bottom: 2px; }
+    .table-emp-id { font-size: 0.72rem; color: #B2ADA7; font-family: monospace; margin-top: 2px; }
+    .table-emp-role { font-size: 0.75rem; font-weight: 600; color: #FF5E2B; }
+    
+    .table-dept { font-size: 0.82rem; color: #4A4A4A; display: flex; align-items: center; gap: 4px; }
+    .table-designation { font-size: 0.85rem; color: #4A4A4A; }
+    .table-status { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.3px; }
+    .table-status-active { background: #ECFDF5; color: #059669; }
+    .table-status-inactive { background: #F4F4F0; color: #7F7F7F; }
+    .table-status-pending { background: #FEF3C7; color: #D97706; }
+
+    /* View Profile Button - Global Styles */
+    .btn-view-profile {
+        background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE;
+        border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+        padding: 6px 14px; text-decoration: none; display: inline-flex;
+        align-items: center; gap: 4px; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-view-profile:hover {
+        background: #2563EB; color: #fff; border-color: #2563EB;
+    }
+
+    .view-hidden { display: none !important; }
+
     /* ============================================
        PAGE-SPECIFIC RESPONSIVE (Using Unique Class)
        ============================================ */
@@ -95,6 +131,21 @@
 
         .pending-message, .pending-status {
             grid-column: 2;
+        }
+
+        .emp-table th,
+        .emp-table td {
+            padding: 12px 14px;
+            font-size: 0.78rem;
+        }
+
+        .table-emp-photo {
+            width: 40px;
+            height: 40px;
+        }
+
+        .table-emp-name {
+            font-size: 0.85rem;
         }
     }
 
@@ -242,6 +293,39 @@
             margin-top: 4px;
         }
 
+        /* Table - responsive scroll */
+        .emp-table-wrap {
+            overflow-x: auto;
+        }
+
+        .emp-table {
+            min-width: 800px;
+        }
+
+        .emp-table th,
+        .emp-table td {
+            padding: 10px 12px;
+            font-size: 0.75rem;
+        }
+
+        .table-emp-photo {
+            width: 36px;
+            height: 36px;
+        }
+
+        .table-emp-name {
+            font-size: 0.82rem;
+        }
+
+        .table-emp-role {
+            font-size: 0.72rem;
+        }
+
+        .btn-view-profile {
+            font-size: 0.75rem;
+            padding: 5px 12px;
+        }
+
         /* Pagination - stack */
         .page-pagination-section {
             flex-direction: column !important;
@@ -312,6 +396,26 @@
 
         .pending-count-badge {
             font-size: 0.68rem;
+        }
+
+        .emp-table th,
+        .emp-table td {
+            padding: 8px 10px;
+            font-size: 0.72rem;
+        }
+
+        .table-emp-photo {
+            width: 32px;
+            height: 32px;
+        }
+
+        .table-emp-name {
+            font-size: 0.78rem;
+        }
+
+        .btn-view-profile {
+            font-size: 0.72rem;
+            padding: 4px 10px;
         }
     }
 </style>
@@ -464,7 +568,8 @@
     </div>
 @endif
 
-<div class="row g-3 mb-4">
+{{-- Grid View --}}
+<div id="grid-view-container" class="row g-3 mb-4">
     @forelse($employees as $employee)
     @if($employee->status === 'active')
     
@@ -494,7 +599,7 @@
                     <div class="emp-avatar-initials">
                         {{ strtoupper(substr($employee->name, 0, 1)) }}
                     </div>
-                    <a href="{{ route('hr_admin.employee.show', $employee->id) }}" class="link-view">
+                    <a href="{{ route('hr_admin.employee.show', $employee->id) }}" class="btn-view-profile">
                         View Profile <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -519,6 +624,72 @@
     </div>
 </div>
 
+{{-- Table View --}}
+<div id="list-view-container" class="view-hidden mb-4">
+    <div class="emp-table-wrap">
+        <table class="emp-table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Employee ID</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($employees as $employee)
+                    @if($employee->status === 'active')
+                    <tr>
+                        <td>
+                            <div class="table-emp-info">
+                                @if($employee->profile_picture)
+                                    <img src="{{ asset('storage/' . $employee->profile_picture) }}" class="table-emp-photo" alt="{{ $employee->name }}">
+                                @else
+                                    <img src="{{ asset('images/admin_avatar.png') }}" class="table-emp-photo" alt="{{ $employee->name }}">
+                                @endif
+                                <div>
+                                    <div class="table-emp-name">{{ $employee->name }}</div>
+                                    <div class="table-emp-id">{{ $employee->employee_id ?? 'N/A' }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="table-designation">{{ $employee->designation ?? 'N/A' }}</span>
+                        </td>
+                        <td>
+                            <div class="table-dept">
+                                <i class="bi bi-building" style="font-size:0.75rem;"></i>
+                                {{ $employee->department->name ?? 'No Department' }}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-family:monospace; color:#4A4A4A;">{{ $employee->employee_id ?? 'N/A' }}</span>
+                        </td>
+                        <td>
+                            <span class="table-status table-status-active">ACTIVE</span>
+                        </td>
+                        <td>
+                            <a href="{{ route('hr_admin.employee.show', $employee->id) }}" class="btn-view-profile">
+                                View <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    @endif
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="add-icon mx-auto mb-2"><i class="bi bi-emoji-frown" style="color:#7F7F7F;"></i></div>
+                            <div class="add-label" style="color:#7F7F7F;">No employees found.</div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
 {{-- Pagination with unique class --}}
 <div class="page-pagination-section d-flex justify-content-between align-items-center">
     <span class="pagination-info">
@@ -531,3 +702,44 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const gridViewBtn = document.getElementById('grid-view');
+        const listViewBtn = document.getElementById('list-view');
+        const gridViewContainer = document.getElementById('grid-view-container');
+        const listViewContainer = document.getElementById('list-view-container');
+
+        // Check localStorage for saved preference
+        const savedView = localStorage.getItem('employeeViewPreference');
+        if (savedView === 'list') {
+            showListView();
+        }
+
+        gridViewBtn.addEventListener('click', function() {
+            showGridView();
+            localStorage.setItem('employeeViewPreference', 'grid');
+        });
+
+        listViewBtn.addEventListener('click', function() {
+            showListView();
+            localStorage.setItem('employeeViewPreference', 'list');
+        });
+
+        function showGridView() {
+            gridViewContainer.classList.remove('view-hidden');
+            listViewContainer.classList.add('view-hidden');
+            gridViewBtn.classList.add('active');
+            listViewBtn.classList.remove('active');
+        }
+
+        function showListView() {
+            listViewContainer.classList.remove('view-hidden');
+            gridViewContainer.classList.add('view-hidden');
+            listViewBtn.classList.add('active');
+            gridViewBtn.classList.remove('active');
+        }
+    });
+</script>
+@endpush

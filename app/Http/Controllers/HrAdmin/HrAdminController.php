@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Department;
 use App\Models\Leave;
 use App\Models\LeaveType;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use App\Models\LeaveNotification;
 class HrAdminController extends Controller
@@ -186,36 +187,62 @@ public function exportLeaveCsv()
         return view('hr.teamlead.index', compact('employees'));
     }
 
-   public function approve(Leave $leave)
+  public function requestChange(Request $request, $employeeId)
 {
-    $leave->update(['status' => 'approved']);
-
-    LeaveNotification::create([
-        'leave_id'       => $leave->id,
-        'recipient_type' => 'employee',
-        'recipient_id'   => $leave->employee_id,
-        'type'           => 'hr_approved',
-        'message'        => 'Your leave request has been approved by HR.',
+    $employee = Employee::findOrFail($employeeId);
+    $action   = $request->input('action'); // 'assign' | 'modify' | 'remove'
+    $deptIds  = $request->input('department_ids', []);
+ 
+    // Don't allow duplicate pending requests for the same employee
+    $existing = Notification::where('type', 'tl_assignment_request')
+        ->where('employee_id', $employee->id)
+        ->where('status', 'pending')
+        ->first();
+ 
+    if ($existing) {
+        return back()->with('info', 'A request for this employee is already pending approval.');
+    }
+ 
+    // For assign/modify: block if any selected department is already led by someone else
+    if ($action !== 'remove') {
+        $conflicts = Department::whereIn('id', $deptIds)
+            ->whereNotNull('hod_id')
+            ->where('hod_id', '!=', $employee->id)
+            ->with('hod:id,name')
+            ->get();
+ 
+        if ($conflicts->isNotEmpty()) {
+            $names = $conflicts->map(fn($d) => "{$d->name} (already led by {$d->hod->name})")->implode(', ');
+            return back()->with('error', "Cannot request: {$names}.");
+        }
+    }
+ 
+    Notification::create([
+        'type'        => 'tl_assignment_request',
+        'employee_id' => $employee->id,
+        'status'      => 'pending',
+        'data'        => json_encode([
+            'action'         => $action,
+            'department_ids' => $action === 'remove' ? [] : $deptIds,
+        ]),
     ]);
-
-    return redirect()->back()->with('success', 'Leave approved.');
+ 
+    return back()->with('success', "Team Lead {$action} request submitted for approval.");
 }
-
-public function reject(Leave $leave)
+ 
+/**
+ * HR cancels their own pending request before admin acts on it.
+ */
+public function cancelRequest($notificationId)
 {
-    $leave->update(['status' => 'rejected']);
-
-    LeaveNotification::create([
-        'leave_id'       => $leave->id,
-        'recipient_type' => 'employee',
-        'recipient_id'   => $leave->employee_id,
-        'type'           => 'hr_rejected',
-        'message'        => 'Your leave request has been rejected by HR.',
-    ]);
-
-    return redirect()->back()->with('success', 'Leave rejected.');
+    $notification = Notification::where('type', 'tl_assignment_request')
+        ->where('status', 'pending')
+        ->findOrFail($notificationId);
+ 
+    $notification->delete();
+ 
+    return back()->with('info', 'The pending request has been cancelled.');
 }
-
 
 public function notificationsIndex()
 {

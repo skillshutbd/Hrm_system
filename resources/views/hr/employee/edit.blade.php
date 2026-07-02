@@ -126,7 +126,7 @@
 
         <div class="mt-4 d-flex gap-2">
             <button type="submit" class="btn btn-primary">Update Employee</button>
-            <a href="{{ route('admin.employee.index') }}" class="btn btn-secondary">Cancel</a>
+            <a href="{{ route('hr_admin.employee.index') }}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>

@@ -248,6 +248,13 @@
                         ->with('hod:id,name')
                         ->get()
                         ->pluck('hod.name', 'id');
+
+                        $isPending = in_array($employee->id, $pendingRequests);
+$pendingNotif = $pendingNotifications[$employee->id] ?? null;
+
+$pendingDeptIds = $pendingNotif
+    ? (json_decode($pendingNotif->department_ids ?? '[]', true) ?: [])
+    : [];
                 @endphp
                     <tr data-employee-id="{{ $employee->id }}"
                         data-employee-role="{{ $employee->role }}"
@@ -293,6 +300,23 @@
 
                         {{-- Dept(s) as TL — trigger + panel --}}
                         <td>
+                            @if($isPending)
+    <div class="dept-tl-trigger locked has-depts" style="cursor:not-allowed;">
+        <div class="dept-tl-chips">
+            @if(!empty($pendingDeptIds))
+                @foreach($pendingDeptIds as $pid)
+                    <span class="dept-tl-mini-chip pending">
+                        {{ $departments->firstWhere('id', (int) $pid)->name ?? 'Unknown' }}
+                    </span>
+                @endforeach
+            @else
+                <span class="dept-tl-empty">No department in request</span>
+            @endif
+        </div>
+    </div>
+@else
+    {{-- existing admin assign dropdown button + panel ekhane thakbe --}}
+@endif
                             <div class="tl-assign-wrap">
                                 <button type="button"
                                         class="dept-tl-trigger {{ $initialCount ? 'has-depts' : '' }}"
@@ -536,7 +560,7 @@ function assignAsTl(employeeId) {
 
 /* ── STEP 3: Remove TL entirely — clears role + unassigns all departments ── */
 function removeAsTl(employeeId) {
-    if (!confirm('এই এমপ্লয়িকে টিম লিড থেকে সরাতে চাও? তার সব ডিপার্টমেন্ট আনঅ্যাসাইন হয়ে যাবে।')) {
+    if (!confirm('Are you sure you want to remove this employee as Team Lead? This will unassign all departments they currently lead.')) {
         return;
     }
 
