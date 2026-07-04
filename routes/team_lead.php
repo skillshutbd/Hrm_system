@@ -17,6 +17,7 @@ Route::post('/teamlead/logout',[AdminAuthController::class,'logout'])->name('tea
 Route::get('/teamlead/profile',[ProfileController::class,'profile'])-> name('team_lead.profile');
 
 Route::get('/teamlead/leave',[LeaveController::class,'create'])->name('team_lead.leave.create');
+Route::post('/teamlead/leave', [LeaveController::class,'store'])->name('team_lead.leave.store');
 
 Route::get('/team_lead/recommend_index',[TeamLeadController::class,'recommend_index'])-> name('team_lead.index');
 

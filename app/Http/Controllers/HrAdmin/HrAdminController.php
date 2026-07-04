@@ -12,35 +12,85 @@ use Illuminate\Http\Request;
 use App\Models\LeaveNotification;
 class HrAdminController extends Controller
 {
-    public function dashboard()
-    {
-        // KPI
-        $totalEmployees  = Employee::count();
-        $totalDepartments = Department::count();
+  public function dashboard()
+{
+    // KPI
+    $totalEmployees  = Employee::count();
+    $totalDepartments = Department::count();
 
-        // HR Final Approval Queue — recommended by TL, pending HR
-        $leaveQueue = Leave::where('tl_status', 'recommended')
-            ->where('status', 'pending')
-            ->with(['employee.department', 'leaveType'])
-            ->latest()
-            ->take(5)
-            ->get();
+    // HR Final Approval Queue — Employee → TL recommended → HR এর কাছে
+    $leaveQueue = Leave::where('requester_type', 'employee')
+        ->where('tl_status', 'recommended')
+        ->where('status', 'pending')
+        ->with(['employee.department', 'leaveType'])
+        ->latest()
+        ->take(5)
+        ->get();
 
-        // Activity log — recent leaves (any status change)
-        $recentActivity = Leave::with(['employee'])
-            ->whereIn('status', ['approved', 'rejected'])
-            ->orWhere('tl_status', 'recommended')
-            ->latest()
-            ->take(5)
-            ->get();
+    // TL নিজে leave দিয়েছে — HR এর recommendation দরকার (Super Admin এর আগে)
+$tlLeaveQueue = Leave::where('requester_type', 'tl')
+    ->where('hr_status', 'pending')
+    ->with(['requester', 'leaveType'])
+    ->latest()
+    ->take(5)
+    ->get();
+    // Activity log — recent leaves (any status change)
+    $recentActivity = Leave::with(['employee'])
+        ->where(function ($q) {
+            $q->whereIn('status', ['approved', 'rejected'])
+              ->orWhere('tl_status', 'recommended');
+        })
+        ->latest()
+        ->take(5)
+        ->get();
 
-        return view('hr.hr_admin', compact(
-            'totalEmployees',
-            'totalDepartments',
-            'leaveQueue',
-            'recentActivity'
-        ));
-    }
+    return view('hr.hr_admin', compact(
+        'totalEmployees',
+        'totalDepartments',
+        'leaveQueue',
+        'tlLeaveQueue',
+        'recentActivity'
+    ));
+}
+
+// TL-দের leave list যেগুলো HR-এর recommendation-এর অপেক্ষায় (Super Admin-এর আগে)
+public function tl_review()
+{
+    $leaves = Leave::where('requester_type', 'tl')
+        ->where('hr_status', 'pending')
+        ->with(['requester', 'leaveType'])
+        ->latest()
+        ->paginate(10);
+
+    return view('hr.leave.tl_review', compact('leaves'));
+}
+
+public function tl_recommend(Request $request, Leave $leave)
+{
+    $request->validate(['hr_note' => 'required|string|max:500']);
+
+    $leave->update([
+        'hr_status' => 'recommended',
+        'hr_note'   => $request->hr_note,
+    ]);
+
+    // এখানে চাইলে Super Admin কে notify করতে পারেন (recipient_type = 'super_admin')
+
+    return back()->with('success', 'Team Lead leave recommended to Super Admin.');
+}
+
+public function tl_not_recommend(Request $request, Leave $leave)
+{
+    $request->validate(['hr_note' => 'required|string|max:500']);
+
+    $leave->update([
+        'hr_status' => 'not_recommended',
+        'hr_note'   => $request->hr_note,
+        'status'    => 'rejected',
+    ]);
+
+    return back()->with('success', 'Team Lead leave declined.');
+}
 
     public function employeeDirectory()
     {

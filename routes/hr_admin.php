@@ -27,8 +27,16 @@ Route::put('/hr_admin/employee/{employee}', [EmployeeController::class, 'update'
 Route::delete('/hr_admin/employee/{employee}', [EmployeeController::class, 'destroy'])->name('hr_admin.employee.destroy');
 
 Route::get('/hr_admin/leave',[LeaveController::class,'create'])->name('hr_admin.leave.create');
+ Route::post('/hr_admin/leave',       [LeaveController::class, 'store'])->name('leave.store');
+ 
+    // // HR এর কাছে আসা TL এর leave review (recommend / reject)
+    // Route::get('/hr_admin/leave/tl-review',                  [LeaveController::class, 'pendingTlLeaves'])->name('leave.tl_review');
+    // Route::post('/hr_admin/leave/{leave}/recommend',         [LeaveController::class, 'recommend'])->name('leave.recommend');
+    // Route::post('/hr_admin/leave/{leave}/reject-tl',         [LeaveController::class, 'rejectTlLeave'])->name('leave.reject_tl');
 
-
+Route::get('/hrm/leave/tl-review', [HrAdminController::class, 'tl_review'])->name('hrm.leave.tl_review');
+Route::patch('/hrm/leave/{leave}/tl-recommend', [HrAdminController::class, 'tl_recommend'])->name('hrm.leave.tl_recommend');
+Route::patch('/hrm/leave/{leave}/tl-not-recommend', [HrAdminController::class, 'tl_not_recommend'])->name('hrm.leave.tl_not_recommend');
 
 Route::get('/employee/export-csv', [EmployeeController::class, 'exportCsv'])->name('hr_admin.employee.export-csv');
 

@@ -67,10 +67,59 @@
     .pagination-btn:hover { background: #F4F4F0; }
     .pagination-info { font-size: 0.78rem; color: #7F7F7F; }
 
+    /* ===== CTA Card (ছিল না — এটাই মূল ডিজাইন বাগ ফিক্স) ===== */
+    .cta-card {
+        background: linear-gradient(135deg, #FF5E2B 0%, #E04B1A 100%);
+        border-radius: 14px;
+        padding: 24px;
+        color: #fff;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+    .cta-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.18);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 14px;
+    }
+    .cta-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .cta-sub {
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 18px;
+        max-width: 520px;
+    }
+    .btn-submit-request {
+        background: #fff;
+        color: #FF5E2B;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 10px 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+    .btn-submit-request:hover { background: #FFF0EB; color: #E04B1A; }
+
     /* ============================================
        RESPONSIVE STYLES
        ============================================ */
-    
+
     /* Tablet (≤991px) */
     @media (max-width: 991.98px) {
         .tl-stat-card {
@@ -366,15 +415,15 @@
     </div>
 </div>
 
- {{-- CTA card --}}
-        <div class="cta-card">
-            <span class="cta-icon"><i class="bi bi-send-fill"></i></span>
-            <div class="cta-title">Planning a getaway?</div>
-            <div class="cta-sub">Request your leave now to ensure timely approvals and smooth project handovers.</div>
-            <a href="{{ route('team_lead.leave.create') }}" class="btn-submit-request">
-                <i class="bi bi-plus-circle"></i> Submit New Request
-            </a>
-        </div>
+{{-- CTA card --}}
+<div class="cta-card">
+    <span class="cta-icon"><i class="bi bi-send-fill"></i></span>
+    <div class="cta-title">Planning a getaway?</div>
+    <div class="cta-sub">Request your leave now to ensure timely approvals and smooth project handovers.</div>
+    <a href="{{ route('team_lead.leave.create') }}" class="btn-submit-request">
+        <i class="bi bi-plus-circle"></i> Submit New Request
+    </a>
+</div>
 
 
 {{-- My Team + Leave Recommendations --}}

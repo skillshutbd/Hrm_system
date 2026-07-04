@@ -33,7 +33,7 @@ class LeaveController extends Controller
 
     public function store(Request $request)
     {
-        $tl = auth('Tl')->user();
+        $tl = auth('tl')->user();
 
         $existingPending = Leave::where('requester_type', 'tl')
             ->where('requester_id', $tl->id)
@@ -69,21 +69,23 @@ class LeaveController extends Controller
         $duration = $this->calculateDuration($validated['from_date'], $validated['to_date']);
 
         $leave = Leave::create([
-            'employee_id'    => $tl->employee_id, // TL-এর নিজস্ব employee record এর সাথে link রাখা হলো
-            'requester_type' => 'tl',
-            'requester_id'   => $tl->id,
-            'leave_type_id'  => $validated['leave_type_id'],
-            'from_date'      => $validated['from_date'],
-            'to_date'        => $validated['to_date'],
-            'duration'       => $duration,
-            'reason'         => $validated['reason'],
-            'attachment'     => $attachmentPath,
-            'status'         => 'pending',
-            'hr_status'      => 'pending',
-        ]);
+    'employee_id'    => $tl->employee_id, // duplicate লাইন বাদ দেওয়া হলো
+    'requester_type' => 'tl',
+    'requester_id'   => $tl->id,
+    'leave_type_id'  => $validated['leave_type_id'],
+    'from_date'      => $validated['from_date'],
+    'to_date'        => $validated['to_date'],
+    'duration'       => $duration,
+    'reason'         => $validated['reason'],
+    'attachment'     => $attachmentPath,
+    'tl_status'      => 'recommended', // ← নতুন: TL এর নিজের leave, recommend ধাপ প্রযোজ্য না, তাই সরাসরি HR queue তে যাবে
+    'tl_note'        => 'Self-applied by Team Lead — no recommendation needed.',
+    'status'         => 'pending',
+    'hr_status'      => 'pending',
+]);
 
         // সব active HR কে notify
-        HrAdmin::role('Hr')->get()->each(function ($hr) use ($leave, $tl) {
+        HrAdmin::role('Hr_admin')->get()->each(function ($hr) use ($leave, $tl) {
             LeaveNotification::create([
                 'leave_id'       => $leave->id,
                 'recipient_type' => 'hr',
@@ -93,7 +95,7 @@ class LeaveController extends Controller
             ]);
         });
 
-        return redirect()->route('tl.dashboard')
+        return redirect()->route('team_lead.dashboard')
             ->with('success', 'Leave request submitted successfully.');
     }
 

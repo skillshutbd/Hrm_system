@@ -27,6 +27,7 @@ class TeamLeadController extends Controller
                 $q->whereIn('department_id', $departmentIds);
             })
             ->where('tl_status', 'pending')
+             ->where('requester_type', 'employee')   
             ->with(['employee', 'leaveType'])
             ->latest()
             ->paginate(5);
