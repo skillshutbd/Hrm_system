@@ -124,6 +124,34 @@
         background: #FAF9F6;
         color: #1A1A1A;
     }
+
+    .leave-stat-card {
+        border-radius: 12px;
+        border: 1px solid #F4F4F0;
+        background: #FAF9F6;
+        padding: 16px;
+        height: 100%;
+    }
+    .leave-stat-icon {
+        width: 38px; height: 38px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; margin-bottom: 10px;
+    }
+    .leave-stat-icon.green  { background: #ECFDF5; color: #059669; }
+    .leave-stat-icon.red    { background: #FEF2F2; color: #DC2626; }
+    .leave-stat-icon.blue   { background: #EFF6FF; color: #2563EB; }
+    .leave-stat-icon.orange { background: #FFF7ED; color: #EA580C; }
+    .leave-stat-label { font-size: 0.75rem; color: #7F7F7F; font-weight: 600; margin-bottom: 4px; }
+    .leave-stat-number { font-size: 1.4rem; font-weight: 700; color: #1A1A1A; }
+    .leave-stat-number span { font-size: 0.72rem; font-weight: 500; color: #9C9FAB; margin-left: 4px; }
+
+    .badge-approved, .badge-pending, .badge-rejected {
+        font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+        display: inline-block; white-space: nowrap;
+    }
+    .badge-approved { background: #ECFDF5; color: #059669; }
+    .badge-pending  { background: #FFF7ED; color: #EA580C; }
+    .badge-rejected { background: #FEF2F2; color: #DC2626; }
 </style>
 @endpush
 
@@ -292,6 +320,136 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- Leave Balance --}}
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="info-card">
+            <div class="info-title">Leave Balance</div>
+            <div class="row g-3">
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon green"><i class="bi bi-calendar3"></i></div>
+                        <div class="leave-stat-label">Annual Leave Balance</div>
+                        <div class="leave-stat-number">{{ $annualBalance ?? 0 }}<span>days</span></div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon red"><i class="bi bi-bandaid"></i></div>
+                        <div class="leave-stat-label">Sick Leave Balance</div>
+                        <div class="leave-stat-number">{{ $sickBalance ?? 0 }}<span>days</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
+                        <div class="leave-stat-label">Casual Leave Balance</div>
+                        <div class="leave-stat-number">{{ $casualBalance ?? 0 }}<span>days</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon red"><i class="bi bi-bandaid"></i></div>
+                        <div class="leave-stat-label">Sick Leave Taken</div>
+                        <div class="leave-stat-number">{{ $sickUsed ?? 0 }}<span>days</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
+                        <div class="leave-stat-label">Casual Leave Taken</div>
+                        <div class="leave-stat-number">{{ $casualUsed ?? 0 }}<span>days</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="leave-stat-card">
+                        <div class="leave-stat-icon orange"><i class="bi bi-calendar2-check"></i></div>
+                        <div class="leave-stat-label">Remaining Leaves</div>
+                        <div class="leave-stat-number">{{ $remainingLeaves ?? 0 }}<span>total</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Leave History --}}
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="info-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="info-title mb-0">Leave History</div>
+                <span class="text-muted" style="font-size:0.8rem;">{{ $leaves->total() }} records</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">Leave Type</th>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">Duration</th>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">Period</th>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">TL Status</th>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">Final Status</th>
+                            <th style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#7F7F7F;border-bottom:1px solid #E2E0DD;padding:10px;">Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($leaves as $leave)
+                            @php
+                                $statusCls = match($leave->status) {
+                                    'approved' => 'badge-approved',
+                                    'rejected' => 'badge-rejected',
+                                    default    => 'badge-pending',
+                                };
+                                $tlStatusCls = match($leave->tl_status) {
+                                    'recommended'     => 'badge-approved',
+                                    'not_recommended' => 'badge-rejected',
+                                    default           => 'badge-pending',
+                                };
+                            @endphp
+                            <tr>
+                                <td style="font-size:0.82rem;padding:12px 10px;border-bottom:1px solid #F4F4F0;font-weight:600;">
+                                    {{ $leave->leaveType->name ?? 'N/A' }}
+                                </td>
+                                <td style="font-size:0.82rem;padding:12px 10px;border-bottom:1px solid #F4F4F0;color:#7F7F7F;">
+                                    {{ $leave->duration }} {{ $leave->duration == 1 ? 'Day' : 'Days' }}
+                                </td>
+                                <td style="font-size:0.82rem;padding:12px 10px;border-bottom:1px solid #F4F4F0;color:#7F7F7F;white-space:nowrap;">
+                                    {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
+                                    {{ \Carbon\Carbon::parse($leave->to_date)->format('M d, Y') }}
+                                </td>
+                                <td style="padding:12px 10px;border-bottom:1px solid #F4F4F0;">
+                                    <span class="{{ $tlStatusCls }}">{{ ucfirst(str_replace('_',' ', $leave->tl_status ?? 'pending')) }}</span>
+                                </td>
+                                <td style="padding:12px 10px;border-bottom:1px solid #F4F4F0;">
+                                    <span class="{{ $statusCls }}">{{ ucfirst($leave->status) }}</span>
+                                </td>
+                                <td style="font-size:0.78rem;padding:12px 10px;border-bottom:1px solid #F4F4F0;color:#7F7F7F;">
+                                    {{ optional($leave->created_at)->format('M d, Y') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:32px;color:#7F7F7F;">
+                                    No leave records found for this employee.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($leaves->hasPages())
+                <div class="mt-3 d-flex justify-content-center">
+                    {{ $leaves->appends(request()->except('leave_page'))->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

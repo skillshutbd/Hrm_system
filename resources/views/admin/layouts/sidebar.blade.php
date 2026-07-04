@@ -75,6 +75,11 @@
                     <i class="bi bi-gear me-2"></i> Leave Types
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.leave.history') }}" class="nav-link sub-link {{ request()->routeIs('admin.leave.history') ? 'active' : '' }}">
+                    <i class="bi bi-clock-history me-2"></i> Leave History
+                </a>
+            </li>
         </ul>
     </div>
 </li>

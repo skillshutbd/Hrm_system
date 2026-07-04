@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Department;
+use App\Models\Leave;
+use App\Models\LeaveType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -134,11 +136,49 @@ class EmployeeController extends Controller
     return view($this->getView('employee.index'))->with('success', 'Employee created successfully.');
 }
 
-    public function show(Employee $employee)
-    {
-        $employee->load('department');
-        return view($this->getView('employee.show'), compact('employee'));
-    }
+ public function show(Employee $employee)
+{
+    $employee->load('department');
+
+    // ================= Leave balance for this employee =================
+    $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+    $usedByType = Leave::where('employee_id', $employee->id)
+        ->where('status', 'approved')
+        ->selectRaw('leave_type_id, SUM(duration) as used_days')
+        ->groupBy('leave_type_id')
+        ->pluck('used_days', 'leave_type_id');
+
+    $annual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'annual'));
+    $sick   = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'sick'));
+    $casual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'casual'));
+
+    $annualUsed = $annual ? ($usedByType[$annual->id] ?? 0) : 0;
+    $sickUsed   = $sick   ? ($usedByType[$sick->id]   ?? 0) : 0;
+    $casualUsed = $casual ? ($usedByType[$casual->id]  ?? 0) : 0;
+
+    $annualBalance = $annual ? max(0, $annual->days_allowed - $annualUsed) : 0;
+    $casualBalance = $casual ? max(0, $casual->days_allowed - $casualUsed) : 0;
+    $sickBalance   = $sick   ? max(0, $sick->days_allowed - $sickUsed)     : 0;
+
+    $totalAllowed    = $leaveTypes->sum('days_allowed');
+    $totalUsed       = $usedByType->sum();
+    $remainingLeaves = max(0, $totalAllowed - $totalUsed);
+
+    // ================= Leave history (paginated) =================
+    $leaves = Leave::where('employee_id', $employee->id)
+        ->with('leaveType')
+        ->latest()
+        ->paginate(10, ['*'], 'leave_page'); // custom page name to avoid conflict if other paginators exist on same page
+
+    return view($this->getView('employee.show'), compact(
+        'employee', 'leaves', 'leaveTypes',
+        'annual', 'sick', 'casual',
+        'annualBalance', 'casualBalance', 'sickBalance',
+        'annualUsed', 'sickUsed', 'casualUsed',
+        'remainingLeaves'
+    ));
+}
 
     public function edit(Employee $employee)
     {

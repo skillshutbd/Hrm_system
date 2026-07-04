@@ -361,6 +361,52 @@ class SidebarController extends Controller
         ));
     }
 
+    public function leaveHistory(Request $request)
+{
+    $query = Leave::with(['employee.department', 'leaveType', 'requester'])
+        ->latest();
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    if ($request->filled('leave_type_id')) {
+        $query->where('leave_type_id', $request->leave_type_id);
+    }
+
+    if ($request->filled('requester_type')) {
+        $query->where('requester_type', $request->requester_type);
+    }
+
+    if ($request->filled('from_date')) {
+        $query->whereDate('from_date', '>=', $request->from_date);
+    }
+    if ($request->filled('to_date')) {
+        $query->whereDate('to_date', '<=', $request->to_date);
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->whereHas('employee', function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        });
+    }
+
+    // Super Admin might also want department filter
+    if ($request->filled('department_id')) {
+        $query->whereHas('employee', function ($q) use ($request) {
+            $q->where('department_id', $request->department_id);
+        });
+    }
+
+    $leaves = $query->paginate(15)->withQueryString();
+
+    $leaveTypes  = LeaveType::where('is_active', 1)->get();
+    $departments = Department::all();
+
+    return view('admin.leave.history', compact('leaves', 'leaveTypes', 'departments'));
+}
+
     public function exportLeaveCsv()
     {
         $query = Leave::with(['employee.department', 'leaveType', 'requester'])->latest();

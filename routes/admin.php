@@ -50,6 +50,8 @@ Route::get('/leave/export-csv', [SidebarController::class, 'exportLeaveCsv'])->n
     Route::get('/leave/{leave}', [SidebarController::class, 'show_leave'])
     ->name('admin.leave.show');
 
+    
+
 
 // Team Lead Assignment Routes    
 
@@ -76,8 +78,8 @@ Route::get('/admin/{leaveType}/edit',[LeaveTypeController::class,'edit'])->name(
 Route::post('/admin/leave_store',[LeaveTypeController::class,'store'])->name('admin.leave.store');
 Route::PUT('/admin/leave_update/{leaveType}',[LeaveTypeController::class,'update'])->name('admin.leave.update');
 Route::delete('/admin/leave/{leaveType}', [LeaveTypeController::class, 'destroy'])->name('admin.leave.destroy');
-
+ Route::get('/admin/leave/history', [SidebarController::class, 'leaveHistory'])->name('admin.leave.history');
 
 //admin approval
-Route::patch('/leave/{leave}/approve', [SidebarController::class, 'approveLeave'])->name('admin.leave.approve');
-Route::patch('/leave/{leave}/reject',  [SidebarController::class, 'rejectLeave'])->name('admin.leave.reject');
+Route::patch('/admin/leave/{leave}/approve', [SidebarController::class, 'approveLeave'])->name('admin.leave.approve');
+Route::patch('/admin/leave/{leave}/reject',  [SidebarController::class, 'rejectLeave'])->name('admin.leave.reject');

@@ -223,6 +223,49 @@ public function show_leave(Leave $leave)
     return view('hr.leave.show', compact('leave'));
 }
 
+public function leaveHistory(Request $request)
+{
+    $query = Leave::with(['employee.department', 'leaveType', 'requester'])
+        ->latest();
+
+    // Filter by status
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    // Filter by leave type
+    if ($request->filled('leave_type_id')) {
+        $query->where('leave_type_id', $request->leave_type_id);
+    }
+
+    // Filter by requester type (employee / tl)
+    if ($request->filled('requester_type')) {
+        $query->where('requester_type', $request->requester_type);
+    }
+
+    // Filter by date range
+    if ($request->filled('from_date')) {
+        $query->whereDate('from_date', '>=', $request->from_date);
+    }
+    if ($request->filled('to_date')) {
+        $query->whereDate('to_date', '<=', $request->to_date);
+    }
+
+    // Search by employee name
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->whereHas('employee', function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        });
+    }
+
+    $leaves = $query->paginate(15)->withQueryString();
+
+    $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+    return view('hr.leave.history', compact('leaves', 'leaveTypes'));
+}
+
 public function destroy_leave(Leave $leave)
 {
     $leave->delete();

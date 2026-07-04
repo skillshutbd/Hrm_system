@@ -57,6 +57,11 @@
                     <span>Leave Requests</span>
                 </a>
             </li>
+             <li class="nav-item">
+                            <a href="{{ route('hr_admin.leave.history') }}" class="nav-link sub-link {{ request()->routeIs('hr_admin.leave.history') ? 'active' : '' }}">
+                                <i class="bi bi-clock-history me-2"></i> Leave History
+                            </a>
+                        </li>
 
         </ul>
     </nav>
