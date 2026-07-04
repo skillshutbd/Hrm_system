@@ -146,7 +146,7 @@ class LeaveController extends Controller
         $this->notifySuperAdmin($leave, $hr->name . ' (HR)');
 
         return redirect()
-            ->route($this->getRoute('hr_admin.dashboard'))
+            ->route($this->getRoute('dashboard'))
             ->with('success', 'Leave request submitted successfully.');
     }
 

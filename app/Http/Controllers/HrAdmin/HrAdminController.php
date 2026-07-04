@@ -48,11 +48,11 @@ class HrAdminController extends Controller
         ->take(5)
         ->get();
 
-    // ================= HR's own leave balance (like employee dashboard) =================
+    // ================= HR's own leave balance =================
     $leaveTypes = LeaveType::where('is_active', 1)->get();
 
     // Approved leave — type অনুযায়ী কতদিন নেওয়া হয়েছে
-    $usedByType = Leave::where('employee_id', $hr->id)
+    $usedByType = Leave::where('requester_id', $hr->id)
         ->where('requester_type', 'hr')
         ->where('status', 'approved')
         ->selectRaw('leave_type_id, SUM(duration) as used_days')
@@ -69,24 +69,24 @@ class HrAdminController extends Controller
     $sickUsed   = $sick   ? ($usedByType[$sick->id]   ?? 0) : 0;
     $casualUsed = $casual ? ($usedByType[$casual->id]  ?? 0) : 0;
 
-    // Annual balance
+    // Balances
     $annualBalance = $annual
         ? max(0, $annual->days_allowed - $annualUsed)
         : 0;
-        $casualBalance = $casual
+    $casualBalance = $casual
         ? max(0, $casual->days_allowed - $casualUsed)
         : 0;
-        $sickBalance = $sick
+    $sickBalance = $sick
         ? max(0, $sick->days_allowed - $sickUsed)
         : 0;
 
-    // Total remaining — সব type এর allowed - used
+    // Total remaining
     $totalAllowed    = $leaveTypes->sum('days_allowed');
     $totalUsed       = $usedByType->sum();
     $remainingLeaves = max(0, $totalAllowed - $totalUsed);
 
     // Recent leave history — HR এর নিজের last 5
-    $recentLeaves = Leave::where('employee_id', $hr->id)
+    $recentLeaves = Leave::where('requester_id', $hr->id)
         ->where('requester_type', 'hr')
         ->with('leaveType')
         ->latest()

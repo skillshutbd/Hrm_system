@@ -510,6 +510,8 @@
                 <div class="leave-stat-number">{{ $sickUsed ?? 0 }}<span>days</span></div>
             </div>
         </div>
+
+        
         <div class="col-6 col-md-4 col-xl-2">
             <div class="leave-stat-card">
                 <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
@@ -517,6 +519,16 @@
                 <div class="leave-stat-number">{{ $casualUsed ?? 0 }}<span>days</span></div>
             </div>
         </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
+                <div class="leave-stat-label">Annual Taken</div>
+                <div class="leave-stat-number">{{ $annualUsed ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+
+
         <div class="col-6 col-md-4 col-xl-2">
             <div class="leave-stat-card">
                 <span class="leave-stat-badge-active">Active</span>
