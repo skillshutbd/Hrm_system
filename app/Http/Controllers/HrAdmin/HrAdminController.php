@@ -213,6 +213,8 @@ public function tl_not_recommend(Request $request, Leave $leave)
     ));
 }
 
+
+
 public function show_leave(Leave $leave)
 {
     $leave->load([
@@ -550,5 +552,22 @@ public function employee_activity()
         'employeeAddCount',
         'filter'
     ));
+}
+
+public function approve(Leave $leave)
+{
+    $leave->update(['status' => 'approved']);
+
+    return redirect()->back()->with('success', 'Leave request approved successfully.');
+}
+
+public function reject(Request $request, Leave $leave)
+{
+    $leave->update([
+        'status'  => 'rejected',
+        'hr_note' => $request->hr_note,
+    ]);
+
+    return redirect()->back()->with('error', 'Leave request rejected.');
 }
 }
