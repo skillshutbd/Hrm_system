@@ -48,14 +48,47 @@ class LeaveController extends Controller
         return view($this->getView('leave.index'), compact('leaves'));
     }
 
-    public function create()
-    {
-        abort_unless(auth('Hr')->check(), 403, 'Only HR can submit a leave request here.');
+   public function create()
+{
+    abort_unless(auth('Hr')->check(), 403, 'Only HR can submit a leave request here.');
 
-        $leaveTypes = LeaveType::where('is_active', 1)->get();
+    $hrId = auth('Hr')->id();
 
-        return view($this->getView('leave.create'), compact('leaveTypes'));
-    }
+    $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+    $usedByType = Leave::where('employee_id', $hrId)
+        ->where('status', 'approved')
+        ->selectRaw('leave_type_id, SUM(duration) as used_days')
+        ->groupBy('leave_type_id')
+        ->pluck('used_days', 'leave_type_id');
+
+    $pendingByType = Leave::where('employee_id', $hrId)
+        ->where('status', 'pending')
+        ->selectRaw('leave_type_id, SUM(duration) as pending_days')
+        ->groupBy('leave_type_id')
+        ->pluck('pending_days', 'leave_type_id');
+
+    $totalAllowed    = $leaveTypes->sum('days_allowed');
+    $totalUsed       = $usedByType->sum();
+    $remainingLeaves = max(0, $totalAllowed - $totalUsed);
+
+    $annual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'annual'));
+    $sick   = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'sick'));
+    $casual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'casual'));
+
+    $annualUsed    = $annual ? ($usedByType[$annual->id] ?? 0) : 0;
+    $annualBalance = $annual ? max(0, $annual->days_allowed - $annualUsed) : 0;
+
+    $sickUsed   = $sick   ? ($usedByType[$sick->id] ?? 0)   : 0;
+    $casualUsed = $casual ? ($usedByType[$casual->id] ?? 0) : 0;
+
+    return view($this->getView('leave.create'), compact(
+        'leaveTypes', 'remainingLeaves',
+        'annual', 'sick', 'casual',
+        'annualBalance', 'annualUsed', 'casualUsed',
+        'usedByType', 'pendingByType'
+    ));
+}
 
     public function store(Request $request)
     {
@@ -113,7 +146,7 @@ class LeaveController extends Controller
         $this->notifySuperAdmin($leave, $hr->name . ' (HR)');
 
         return redirect()
-            ->route($this->getRoute('dashboard'))
+            ->route($this->getRoute('hr_admin'))
             ->with('success', 'Leave request submitted successfully.');
     }
 

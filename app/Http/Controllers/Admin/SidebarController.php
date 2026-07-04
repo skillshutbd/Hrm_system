@@ -17,9 +17,10 @@ class SidebarController extends Controller
         $totalDepartments = Department::count();
         $totalTeamLeads   = Employee::where('role', 'team_lead')->count();
 
-        // Pending queue — covers BOTH flows:
+        // Pending queue — covers THREE flows:
         // 1) Employee -> TL recommended/skipped -> waiting on Admin (fallback if HR missed it)
         // 2) TL (self) -> HR recommended -> waiting on Admin (final approval)
+        // 3) HR (self) -> straight to Admin, no recommendation step needed
         $pendingLeaves = Leave::with(['employee.department', 'leaveType', 'requester'])
             ->where('status', 'pending')
             ->where(function ($q) {
@@ -31,6 +32,9 @@ class SidebarController extends Controller
                     // TL self-leave flow
                     $q2->where('requester_type', 'tl')
                        ->where('hr_status', 'recommended');
+                })->orWhere(function ($q2) {
+                    // HR self-leave flow — no recommendation step, goes straight to Admin
+                    $q2->where('requester_type', 'hr');
                 });
             })
             ->latest()
@@ -50,7 +54,8 @@ class SidebarController extends Controller
             ->where(function ($q) {
                 $q->whereIn('status', ['approved', 'rejected'])
                   ->orWhere('tl_status', 'recommended')
-                  ->orWhere('hr_status', 'recommended');
+                  ->orWhere('hr_status', 'recommended')
+                  ->orWhere('requester_type', 'hr');
             })
             ->latest()
             ->take(10)
@@ -62,6 +67,8 @@ class SidebarController extends Controller
                     $desc = 'Leave request approved';
                 } elseif ($leave->status === 'rejected') {
                     $desc = 'Leave request rejected';
+                } elseif ($leave->requester_type === 'hr' && $leave->status === 'pending') {
+                    $desc = 'HR submitted a leave request, awaiting Admin approval';
                 } elseif ($leave->requester_type === 'tl' && $leave->hr_status === 'recommended') {
                     $desc = 'Team Lead leave recommended by HR, awaiting Admin approval';
                 } elseif ($leave->tl_status === 'recommended') {
@@ -154,7 +161,8 @@ class SidebarController extends Controller
                   ->orWhere('tl_status', 'recommended')
                   ->orWhere('tl_status', 'not_recommended')
                   ->orWhere('hr_status', 'recommended')
-                  ->orWhere('hr_status', 'not_recommended');
+                  ->orWhere('hr_status', 'not_recommended')
+                  ->orWhere('requester_type', 'hr');
             })
             ->get()
             ->map(function ($leave) {
@@ -168,6 +176,10 @@ class SidebarController extends Controller
                     $desc = 'Leave request rejected';
                     $icon = 'bi-x-circle-fill';
                     $type = 'rejected';
+                } elseif ($leave->requester_type === 'hr' && $leave->status === 'pending') {
+                    $desc = 'HR submitted a leave request, awaiting Admin approval';
+                    $icon = 'bi-hourglass-split';
+                    $type = 'pending';
                 } elseif ($leave->requester_type === 'tl' && $leave->hr_status === 'recommended') {
                     $desc = 'Team Lead leave recommended by HR, awaiting final approval';
                     $icon = 'bi-hourglass-split';

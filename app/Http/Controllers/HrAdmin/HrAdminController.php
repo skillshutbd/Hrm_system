@@ -12,13 +12,16 @@ use Illuminate\Http\Request;
 use App\Models\LeaveNotification;
 class HrAdminController extends Controller
 {
-  public function dashboard()
+ public function dashboard()
 {
-    // KPI
-    $totalEmployees  = Employee::count();
+    $hr = auth('Hr')->user();
+
+    // ================= KPI =================
+    $totalEmployees   = Employee::count();
     $totalDepartments = Department::count();
 
-    // HR Final Approval Queue — Employee → TL recommended → HR এর কাছে
+    // ================= HR Final Approval Queue =================
+    // Employee → TL recommended → HR এর কাছে
     $leaveQueue = Leave::where('requester_type', 'employee')
         ->where('tl_status', 'recommended')
         ->where('status', 'pending')
@@ -28,12 +31,13 @@ class HrAdminController extends Controller
         ->get();
 
     // TL নিজে leave দিয়েছে — HR এর recommendation দরকার (Super Admin এর আগে)
-$tlLeaveQueue = Leave::where('requester_type', 'tl')
-    ->where('hr_status', 'pending')
-    ->with(['requester', 'leaveType'])
-    ->latest()
-    ->take(5)
-    ->get();
+    $tlLeaveQueue = Leave::where('requester_type', 'tl')
+        ->where('hr_status', 'pending')
+        ->with(['requester', 'leaveType'])
+        ->latest()
+        ->take(5)
+        ->get();
+
     // Activity log — recent leaves (any status change)
     $recentActivity = Leave::with(['employee'])
         ->where(function ($q) {
@@ -44,12 +48,76 @@ $tlLeaveQueue = Leave::where('requester_type', 'tl')
         ->take(5)
         ->get();
 
+    // ================= HR's own leave balance (like employee dashboard) =================
+    $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+    // Approved leave — type অনুযায়ী কতদিন নেওয়া হয়েছে
+    $usedByType = Leave::where('employee_id', $hr->id)
+        ->where('requester_type', 'hr')
+        ->where('status', 'approved')
+        ->selectRaw('leave_type_id, SUM(duration) as used_days')
+        ->groupBy('leave_type_id')
+        ->pluck('used_days', 'leave_type_id');
+
+    // নির্দিষ্ট type খোঁজো
+    $annual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'annual'));
+    $sick   = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'sick'));
+    $casual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'casual'));
+
+    // Used days per type
+    $annualUsed = $annual ? ($usedByType[$annual->id] ?? 0) : 0;
+    $sickUsed   = $sick   ? ($usedByType[$sick->id]   ?? 0) : 0;
+    $casualUsed = $casual ? ($usedByType[$casual->id]  ?? 0) : 0;
+
+    // Annual balance
+    $annualBalance = $annual
+        ? max(0, $annual->days_allowed - $annualUsed)
+        : 0;
+        $casualBalance = $casual
+        ? max(0, $casual->days_allowed - $casualUsed)
+        : 0;
+        $sickBalance = $sick
+        ? max(0, $sick->days_allowed - $sickUsed)
+        : 0;
+
+    // Total remaining — সব type এর allowed - used
+    $totalAllowed    = $leaveTypes->sum('days_allowed');
+    $totalUsed       = $usedByType->sum();
+    $remainingLeaves = max(0, $totalAllowed - $totalUsed);
+
+    // Recent leave history — HR এর নিজের last 5
+    $recentLeaves = Leave::where('employee_id', $hr->id)
+        ->where('requester_type', 'hr')
+        ->with('leaveType')
+        ->latest()
+        ->take(5)
+        ->get();
+
+    // ================= Notifications =================
+    $unreadNotifications = LeaveNotification::where('recipient_type', 'hr')
+        ->where('recipient_id', $hr->id)
+        ->whereNull('read_at')
+        ->latest()
+        ->get();
+
+    $unreadCount = $unreadNotifications->count();
+
     return view('hr.hr_admin', compact(
         'totalEmployees',
         'totalDepartments',
         'leaveQueue',
         'tlLeaveQueue',
-        'recentActivity'
+        'recentActivity',
+        'leaveTypes',
+        'annual', 'sick', 'casual',
+        'annualBalance',
+        'casualBalance', 'sickBalance',
+        'annualUsed',
+        'sickUsed', 'casualUsed',
+        'remainingLeaves',
+        'recentLeaves',
+        'unreadNotifications',
+        'unreadCount'
     ));
 }
 

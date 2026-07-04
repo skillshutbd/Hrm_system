@@ -67,7 +67,7 @@
     .pagination-btn:hover { background: #F4F4F0; }
     .pagination-info { font-size: 0.78rem; color: #7F7F7F; }
 
-    /* ===== CTA Card (ছিল না — এটাই মূল ডিজাইন বাগ ফিক্স) ===== */
+    /* ===== CTA Card ===== */
     .cta-card {
         background: linear-gradient(135deg, #FF5E2B 0%, #E04B1A 100%);
         border-radius: 14px;
@@ -116,272 +116,196 @@
     }
     .btn-submit-request:hover { background: #FFF0EB; color: #E04B1A; }
 
+    /* ===== My Leave Balance Cards ===== */
+    .section-card {
+        border-radius: 14px;
+        border: 1px solid #E2E0DD;
+        background: #fff;
+        padding: 16px;
+    }
+    .leave-stat-card {
+        border-radius: 12px;
+        border: 1px solid #E2E0DD;
+        background: #fff;
+        padding: 16px;
+        position: relative;
+        transition: transform 0.2s, box-shadow 0.2s;
+        height: 100%;
+    }
+    .leave-stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .leave-stat-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+    .leave-stat-icon.green  { background: #ECFDF5; color: #059669; }
+    .leave-stat-icon.red    { background: #FEF2F2; color: #DC2626; }
+    .leave-stat-icon.blue   { background: #EFF6FF; color: #2563EB; }
+    .leave-stat-icon.orange { background: #FFF7ED; color: #EA580C; }
+    .leave-stat-label {
+        font-size: 0.75rem;
+        color: #7F7F7F;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    .leave-stat-number {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1A1A1A;
+    }
+    .leave-stat-number span {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #9C9FAB;
+        margin-left: 4px;
+    }
+    .leave-stat-badge-active {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #ECFDF5;
+        color: #059669;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+    .link-brand {
+        color: #FF5E2B;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .link-brand:hover { text-decoration: underline; color: #E04B1A; }
+
     /* ============================================
        RESPONSIVE STYLES
        ============================================ */
 
     /* Tablet (≤991px) */
     @media (max-width: 991.98px) {
-        .tl-stat-card {
-            padding: 20px;
-        }
-
-        .stat-number {
-            font-size: 1.8rem;
-        }
-
-        .leave-card {
-            padding: 16px;
-        }
-
-        .leave-table thead th {
-            font-size: 0.7rem;
-            padding: 8px 10px;
-        }
-
-        .leave-table tbody td {
-            padding: 12px 10px;
-            font-size: 0.82rem;
-        }
-
-        .btn-recommend,
-        .btn-decline {
-            font-size: 0.75rem;
-            padding: 6px 12px;
-        }
+        .tl-stat-card { padding: 20px; }
+        .stat-number { font-size: 1.8rem; }
+        .leave-card { padding: 16px; }
+        .leave-table thead th { font-size: 0.7rem; padding: 8px 10px; }
+        .leave-table tbody td { padding: 12px 10px; font-size: 0.82rem; }
+        .btn-recommend, .btn-decline { font-size: 0.75rem; padding: 6px 12px; }
     }
 
     /* Mobile (≤767px) */
     @media (max-width: 767.98px) {
-        .tl-stat-card {
-            padding: 16px;
-        }
-
-        .stat-icon {
-            width: 40px;
-            height: 40px;
-            font-size: 1.1rem;
-            margin-bottom: 12px;
-        }
-
-        .stat-number {
-            font-size: 1.6rem;
-        }
-
-        .stat-label {
-            font-size: 0.78rem;
-        }
-
-        .stat-sub {
-            font-size: 0.72rem;
-        }
-
-        .section-title {
-            font-size: 0.92rem;
-        }
-
-        .view-all {
-            font-size: 0.78rem;
-        }
-
-        .team-card {
-            padding: 12px;
-        }
-
-        .team-member {
-            gap: 10px;
-            padding: 8px 0;
-        }
-
-        .member-avatar {
-            width: 36px;
-            height: 36px;
-            font-size: 0.82rem;
-        }
-
-        .member-name {
-            font-size: 0.82rem;
-        }
-
-        .member-role {
-            font-size: 0.72rem;
-        }
-
-        .status-pill {
-            font-size: 0.65rem;
-            padding: 2px 6px;
-        }
-
-        .leave-card {
-            padding: 12px;
-            overflow-x: auto;
-        }
-
-        /* Make table horizontally scrollable on mobile */
-        .leave-table {
-            min-width: 600px;
-        }
-
-        .leave-table thead th {
-            font-size: 0.68rem;
-            padding: 8px 8px;
-            white-space: nowrap;
-        }
-
-        .leave-table tbody td {
-            padding: 10px 8px;
-            font-size: 0.78rem;
-        }
-
-        .emp-avatar {
-            width: 30px;
-            height: 30px;
-            font-size: 0.72rem;
-            margin-right: 8px;
-        }
-
-        .emp-name {
-            font-size: 0.82rem;
-        }
-
-        .leave-status {
-            font-size: 0.68rem;
-            padding: 3px 6px;
-        }
-
-        /* Action buttons stack vertically on mobile */
-        .leave-table tbody td:last-child .d-flex {
-            flex-direction: column;
-            gap: 6px !important;
-            align-items: stretch !important;
-        }
-
-        .btn-recommend,
-        .btn-decline {
-            font-size: 0.72rem;
-            padding: 6px 10px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .btn-view {
-            align-self: center;
-        }
-
-        /* Filter and Sort buttons wrap */
-        .d-flex.gap-2 {
-            flex-wrap: wrap;
-        }
-
-        .btn-filter {
-            font-size: 0.75rem;
-            padding: 5px 10px;
-            flex: 1;
-            min-width: 80px;
-        }
-
-        /* Pagination stacks */
-        .d-flex.justify-content-between.align-items-center.mt-3 {
-            flex-direction: column;
-            gap: 12px;
-            align-items: stretch !important;
-        }
-
-        .pagination-info {
-            font-size: 0.75rem;
-            text-align: center;
-        }
-
-        .d-flex.gap-2 {
-            justify-content: center;
-        }
-
-        /* Modal fullscreen on mobile */
-        .modal-dialog {
-            margin: 0;
-            max-width: 100%;
-            height: 100vh;
-        }
-
-        .modal-content {
-            border-radius: 0 !important;
-            height: 100vh;
-        }
-
-        .modal-header,
-        .modal-footer {
-            padding: 16px;
-        }
-
-        .modal-body {
-            padding: 16px;
-        }
+        .tl-stat-card { padding: 16px; }
+        .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; margin-bottom: 12px; }
+        .stat-number { font-size: 1.6rem; }
+        .stat-label { font-size: 0.78rem; }
+        .stat-sub { font-size: 0.72rem; }
+        .section-title { font-size: 0.92rem; }
+        .view-all { font-size: 0.78rem; }
+        .team-card { padding: 12px; }
+        .team-member { gap: 10px; padding: 8px 0; }
+        .member-avatar { width: 36px; height: 36px; font-size: 0.82rem; }
+        .member-name { font-size: 0.82rem; }
+        .member-role { font-size: 0.72rem; }
+        .status-pill { font-size: 0.65rem; padding: 2px 6px; }
+        .leave-card { padding: 12px; overflow-x: auto; }
+        .leave-table { min-width: 600px; }
+        .leave-table thead th { font-size: 0.68rem; padding: 8px 8px; white-space: nowrap; }
+        .leave-table tbody td { padding: 10px 8px; font-size: 0.78rem; }
+        .emp-avatar { width: 30px; height: 30px; font-size: 0.72rem; margin-right: 8px; }
+        .emp-name { font-size: 0.82rem; }
+        .leave-status { font-size: 0.68rem; padding: 3px 6px; }
+        .leave-table tbody td:last-child .d-flex { flex-direction: column; gap: 6px !important; align-items: stretch !important; }
+        .btn-recommend, .btn-decline { font-size: 0.72rem; padding: 6px 10px; width: 100%; text-align: center; }
+        .btn-view { align-self: center; }
+        .d-flex.gap-2 { flex-wrap: wrap; }
+        .btn-filter { font-size: 0.75rem; padding: 5px 10px; flex: 1; min-width: 80px; }
+        .d-flex.justify-content-between.align-items-center.mt-3 { flex-direction: column; gap: 12px; align-items: stretch !important; }
+        .pagination-info { font-size: 0.75rem; text-align: center; }
+        .d-flex.gap-2 { justify-content: center; }
+        .modal-dialog { margin: 0; max-width: 100%; height: 100vh; }
+        .modal-content { border-radius: 0 !important; height: 100vh; }
+        .modal-header, .modal-footer { padding: 16px; }
+        .modal-body { padding: 16px; }
     }
 
     /* Small Mobile (≤575px) */
     @media (max-width: 575.98px) {
-        .tl-stat-card {
-            padding: 14px;
-        }
-
-        .stat-icon {
-            width: 36px;
-            height: 36px;
-            font-size: 1rem;
-            margin-bottom: 10px;
-        }
-
-        .stat-number {
-            font-size: 1.5rem;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-        }
-
-        .team-member {
-            gap: 8px;
-        }
-
-        .member-avatar {
-            width: 32px;
-            height: 32px;
-            font-size: 0.78rem;
-        }
-
-        .member-name {
-            font-size: 0.78rem;
-        }
-
-        .member-role {
-            font-size: 0.7rem;
-        }
-
-        .leave-table {
-            min-width: 550px;
-        }
-
-        .emp-avatar {
-            width: 28px;
-            height: 28px;
-            font-size: 0.68rem;
-            margin-right: 6px;
-        }
-
-        .emp-name {
-            font-size: 0.78rem;
-        }
-
-        .btn-recommend,
-        .btn-decline {
-            font-size: 0.7rem;
-            padding: 5px 8px;
-        }
+        .tl-stat-card { padding: 14px; }
+        .stat-icon { width: 36px; height: 36px; font-size: 1rem; margin-bottom: 10px; }
+        .stat-number { font-size: 1.5rem; }
+        .stat-label { font-size: 0.75rem; }
+        .team-member { gap: 8px; }
+        .member-avatar { width: 32px; height: 32px; font-size: 0.78rem; }
+        .member-name { font-size: 0.78rem; }
+        .member-role { font-size: 0.7rem; }
+        .leave-table { min-width: 550px; }
+        .emp-avatar { width: 28px; height: 28px; font-size: 0.68rem; margin-right: 6px; }
+        .emp-name { font-size: 0.78rem; }
+        .btn-recommend, .btn-decline { font-size: 0.7rem; padding: 5px 8px; }
     }
 </style>
 @endpush
 
 @section('content')
+
+{{-- My Leave Balance --}}
+<div class="section-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-title">My Leave Balance</div>
+        <a href="{{ route('team_lead.leave.create') }}" class="link-brand">Request Leave</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon green"><i class="bi bi-calendar3"></i></div>
+                <div class="leave-stat-label">Annual Leave</div>
+                <div class="leave-stat-number">{{ $annualBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+                <div class="leave-stat-label">Casual Leave</div>
+                <div class="leave-stat-number">{{ $casualBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon orange"><i class="bi bi-heart-pulse"></i></div>
+                <div class="leave-stat-label">Sick Leave</div>
+                <div class="leave-stat-number">{{ $sickBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon red"><i class="bi bi-bandaid"></i></div>
+                <div class="leave-stat-label">Sick Taken</div>
+                <div class="leave-stat-number">{{ $sickUsed ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
+                <div class="leave-stat-label">Casual Taken</div>
+                <div class="leave-stat-number">{{ $casualUsed ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <span class="leave-stat-badge-active">Active</span>
+                <div class="leave-stat-icon green"><i class="bi bi-calendar2-check"></i></div>
+                <div class="leave-stat-label">Remaining</div>
+                <div class="leave-stat-number">{{ $remainingLeaves ?? 0 }}<span>total</span></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 {{-- Stats Row --}}
 <div class="row g-3 mb-4">
@@ -424,7 +348,6 @@
         <i class="bi bi-plus-circle"></i> Submit New Request
     </a>
 </div>
-
 
 {{-- My Team + Leave Recommendations --}}
 <div class="row g-3">
@@ -494,7 +417,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($leaveRequests ?? [] as $leave)
+                        @forelse(($leaveRequests ?? collect()) as $leave)
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center">
@@ -546,13 +469,19 @@
                 </table>
             </div>
 
+            @php
+                $count = ($leaveRequests ?? collect())->count();
+                $total = method_exists($leaveRequests ?? collect(), 'total') ? ($leaveRequests ?? collect())->total() : $count;
+            @endphp
             <div class="d-flex justify-content-between align-items-center mt-3 pt-2"
                  style="border-top:1px solid #F4F4F0;">
                 <span class="pagination-info">
-                    Showing {{ $leaveRequests->count() }} of {{ $leaveRequests->total() ?? 0 }} pending requests
+                    Showing {{ $count }} of {{ $total }} pending requests
                 </span>
                 <div class="d-flex gap-2">
-                    {{ $leaveRequests->links() }}
+                    @if(method_exists($leaveRequests ?? collect(), 'links'))
+                        {{ $leaveRequests->links() }}
+                    @endif
                 </div>
             </div>
         </div>
@@ -601,14 +530,15 @@ function openNoteModal(leaveId, action) {
     const form  = document.getElementById('noteForm');
     const title = document.getElementById('modalTitle');
     const btn   = document.getElementById('modalSubmitBtn');
+    const baseUrl = "{{ url('team_lead/leave') }}";
 
     if (action === 'recommend') {
-         form.action          = `/team_lead/leave/${leaveId}/recommend`;
+         form.action          = `${baseUrl}/${leaveId}/recommend`;
         title.textContent    = 'Recommend Leave';
         btn.textContent      = 'Recommend';
         btn.style.background = '#FF5E2B';
     } else {
-        form.action          = `/team_lead/leave/${leaveId}/not-recommend`;
+        form.action          = `${baseUrl}/${leaveId}/not-recommend`;
         title.textContent    = 'Decline Leave';
         btn.textContent      = 'Decline';
         btn.style.background = '#DC2626';

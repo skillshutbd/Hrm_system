@@ -374,44 +374,61 @@
                     </thead>
                     <tbody>
                         @foreach($pendingLeaves as $leave)
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="avatar-circle">{{ strtoupper(substr($leave->employee->name ?? '?', 0, 2)) }}</div>
-                                    <div style="min-width:0;">
-                                        <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">{{ $leave->employee->name ?? 'Unknown' }}</div>
-                                        <div style="font-size:0.75rem; color:#7F7F7F; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">
-                                            {{ $leave->employee->designation ?? '' }}
-                                            @if($leave->employee?->department) • {{ $leave->employee->department->name }} @endif
+                            @php
+                                $displayName = $leave->employee->name ?? optional($leave->requester)->name ?? 'Unknown';
+                                $displaySub  = $leave->employee
+                                    ? trim(($leave->employee->designation ?? '') . ($leave->employee->department ? ' • ' . $leave->employee->department->name : ''))
+                                    : match($leave->requester_type) {
+                                        'tl' => 'Team Lead',
+                                        'hr' => 'HR Department',
+                                        default => '',
+                                    };
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-circle">{{ strtoupper(substr($displayName, 0, 2)) }}</div>
+                                        <div style="min-width:0;">
+                                            <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">{{ $displayName }}</div>
+                                            <div style="font-size:0.75rem; color:#7F7F7F; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">
+                                                {{ $displaySub }}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td>
-                                @if($leave->tl_status === 'recommended')
-                                    <span class="badge-recommended"><i class="bi bi-check-circle me-1"></i>Recommended</span>
-                                @elseif($leave->tl_status === 'skipped')
-                                    <span class="badge-skipped"><i class="bi bi-skip-forward me-1"></i>TL Skipped</span>
-                                @else
-                                    <span class="badge-recommended">{{ ucfirst($leave->tl_status) }}</span>
-                                @endif
-                            </td>
-                            <td style="font-size:0.82rem; white-space:nowrap;">
-                                {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
-                                {{ \Carbon\Carbon::parse($leave->to_date)->format('M d') }}
-                            </td>
-                            <td>
-                                <div class="d-flex gap-1 flex-wrap">
-                                    <form method="POST" action="{{ route('admin.leave.approve', $leave->id) }}">
-                                        @csrf @method('PATCH')
-                                        <button type="submit" class="btn-approve">APPROVE</button>
-                                    </form>
-                                    <button class="btn-reject" onclick="openAdminRejectModal({{ $leave->id }})">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                                </td>
+                                <td>
+                                    @if($leave->requester_type === 'hr')
+                                        <span class="badge-skipped"><i class="bi bi-person-badge me-1"></i>HR Request</span>
+                                    @elseif($leave->requester_type === 'tl')
+                                        @if($leave->hr_status === 'recommended')
+                                            <span class="badge-recommended"><i class="bi bi-check-circle me-1"></i>Recommended by HR</span>
+                                        @else
+                                            <span class="badge-skipped">{{ ucfirst($leave->hr_status ?? 'pending') }}</span>
+                                        @endif
+                                    @elseif($leave->tl_status === 'recommended')
+                                        <span class="badge-recommended"><i class="bi bi-check-circle me-1"></i>Recommended</span>
+                                    @elseif($leave->tl_status === 'skipped')
+                                        <span class="badge-skipped"><i class="bi bi-skip-forward me-1"></i>TL Skipped</span>
+                                    @else
+                                        <span class="badge-recommended">{{ ucfirst($leave->tl_status ?? 'pending') }}</span>
+                                    @endif
+                                </td>
+                                <td style="font-size:0.82rem; white-space:nowrap;">
+                                    {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
+                                    {{ \Carbon\Carbon::parse($leave->to_date)->format('M d') }}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <form method="POST" action="{{ route('admin.leave.approve', $leave->id) }}">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="btn-approve">APPROVE</button>
+                                        </form>
+                                        <button class="btn-reject" onclick="openAdminRejectModal({{ $leave->id }})">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
                         @endforeach
                     </tbody>
                 </table>
@@ -477,19 +494,22 @@
             </thead>
             <tbody>
                 @foreach($approvedLeaves as $leave)
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="avatar-circle">{{ strtoupper(substr($leave->employee->name ?? '?', 0, 2)) }}</div>
-                            <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;">{{ $leave->employee->name ?? 'Unknown' }}</div>
-                        </div>
-                    </td>
-                    <td>{{ $leave->leaveType->name ?? '—' }}</td>
-                    <td style="font-size:0.82rem; white-space:nowrap;">
-                        {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
-                        {{ \Carbon\Carbon::parse($leave->to_date)->format('M d') }}
-                    </td>
-                </tr>
+                    @php
+                        $displayName = $leave->employee->name ?? optional($leave->requester)->name ?? 'Unknown';
+                    @endphp
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle">{{ strtoupper(substr($displayName, 0, 2)) }}</div>
+                                <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;">{{ $displayName }}</div>
+                            </div>
+                        </td>
+                        <td>{{ $leave->leaveType->name ?? '—' }}</td>
+                        <td style="font-size:0.82rem; white-space:nowrap;">
+                            {{ \Carbon\Carbon::parse($leave->from_date)->format('M d') }} -
+                            {{ \Carbon\Carbon::parse($leave->to_date)->format('M d') }}
+                        </td>
+                    </tr>
                 @endforeach
             </tbody>
         </table>

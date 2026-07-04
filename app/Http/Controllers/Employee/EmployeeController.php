@@ -42,6 +42,12 @@ class EmployeeController extends Controller{
     $annualBalance = $annual
         ? max(0, $annual->days_allowed - $annualUsed)
         : 0;
+        $casualBalance = $casual
+        ? max(0, $casual->days_allowed - $casualUsed)
+        : 0;
+        $sickBalance = $sick
+        ? max(0, $sick->days_allowed - $sickUsed)
+        : 0;
 
     // Total remaining — সব type এর allowed - used
     $totalAllowed    = $leaveTypes->sum('days_allowed');
@@ -69,7 +75,8 @@ return view('employee.dashboard', compact(
     'leaveTypes',
     'annual', 'sick', 'casual',
     'annualBalance', 'annualUsed',
-    'sickUsed', 'casualUsed',
+    'sickBalance', 'sickUsed',
+    'casualBalance', 'casualUsed',
     'remainingLeaves',
     'recentLeaves',
     'hrManager',

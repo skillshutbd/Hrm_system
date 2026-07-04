@@ -328,6 +328,66 @@
     }
     .btn-tl-decline:hover { background: #FEE2E2; }
 
+    /* ===== HR Own Leave Balance Cards ===== */
+    .leave-stat-card {
+        border-radius: 12px;
+        border: 1px solid #E2E0DD;
+        background: #fff;
+        padding: 16px;
+        position: relative;
+        transition: transform 0.2s;
+        height: 100%;
+    }
+    .leave-stat-card:hover { transform: translateY(-2px); }
+
+    .leave-stat-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+    .leave-stat-icon.green  { background: #ECFDF5; color: #059669; }
+    .leave-stat-icon.red    { background: #FEF2F2; color: #DC2626; }
+    .leave-stat-icon.blue   { background: #EFF6FF; color: #2563EB; }
+    .leave-stat-icon.orange { background: #FFF7ED; color: #EA580C; }
+
+    .leave-stat-label {
+        font-size: 0.75rem;
+        color: #7F7F7F;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    .leave-stat-number {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1A1A1A;
+    }
+    .leave-stat-number span {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #9C9FAB;
+        margin-left: 4px;
+    }
+    .leave-stat-badge-active {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #ECFDF5;
+        color: #059669;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+
+    @media (min-width: 768px) {
+        .leave-stat-number { font-size: 1.6rem; }
+    }
+
     /* ===== Mobile Overrides ===== */
     @media (max-width: 575.98px) {
         .cta-card { padding: 18px; }
@@ -413,6 +473,60 @@
         <i class="bi bi-exclamation-circle-fill me-2"></i> {{ session('error') }}
     </div>
 @endif
+
+{{-- HR's Own Leave Balance --}}
+<div class="section-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-title">My Leave Balance</div>
+        <a href="{{ route('hr_admin.leave.create') }}" class="link-brand">Request Leave</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon green"><i class="bi bi-calendar3"></i></div>
+                <div class="leave-stat-label">Annual Leave</div>
+                <div class="leave-stat-number">{{ $annualBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+                <div class="leave-stat-label">Casual Leave</div>
+                <div class="leave-stat-number">{{ $casualBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon orange"><i class="bi bi-heart-pulse"></i></div>
+                <div class="leave-stat-label">Sick Leave</div>
+                <div class="leave-stat-number">{{ $sickBalance ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon red"><i class="bi bi-bandaid"></i></div>
+                <div class="leave-stat-label">Sick Taken</div>
+                <div class="leave-stat-number">{{ $sickUsed ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <div class="leave-stat-icon blue"><i class="bi bi-person-check"></i></div>
+                <div class="leave-stat-label">Casual Taken</div>
+                <div class="leave-stat-number">{{ $casualUsed ?? 0 }}<span>days</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="leave-stat-card">
+                <span class="leave-stat-badge-active">Active</span>
+                <div class="leave-stat-icon green"><i class="bi bi-calendar2-check"></i></div>
+                <div class="leave-stat-label">Remaining</div>
+                <div class="leave-stat-number">{{ $remainingLeaves ?? 0 }}<span>total</span></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 {{-- KPI Cards --}}
 <div class="row g-3 g-md-4 mb-4">

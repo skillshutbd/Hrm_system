@@ -845,12 +845,39 @@
             {{-- Stat cards --}}
             <div class="col-12 col-md-8">
                 <div class="row g-3">
+<div class="col-6">
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-calendar3"></i></div>
+        <div class="stat-label">Annual Leave Balance</div>
+        <div class="stat-number">
+            {{ $annualBalance ?? 0 }}<span> days</span>
+        </div>
+    </div>
+</div>
+<div class="col-6">
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-calendar3"></i></div>
+        <div class="stat-label">Casual Leave Balance</div>
+        <div class="stat-number">
+            {{ $casualBalance ?? 0 }}<span> days</span>
+        </div>
+    </div>
+</div>
+<div class="col-6">
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-calendar3"></i></div>
+        <div class="stat-label">Sick Leave Balance</div>
+        <div class="stat-number">
+            {{ $sickBalance ?? 0 }}<span> days</span>
+        </div>
+    </div>
+</div>
                     <div class="col-6">
                         <div class="stat-card">
-                            <div class="stat-icon green"><i class="bi bi-calendar3"></i></div>
-                            <div class="stat-label">Annual Leave Balance</div>
+                            <div class="stat-icon red"><i class="bi bi-bandaid"></i></div>
+                            <div class="stat-label">Annual Leave Taken</div>
                             <div class="stat-number">
-                                {{ $annualBalance ?? 0 }}<span> days</span>
+                                {{ $annualUsed?? 0 }}<span> days</span>
                             </div>
                         </div>
                     </div>
