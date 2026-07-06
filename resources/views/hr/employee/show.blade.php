@@ -327,6 +327,7 @@
 {{-- Leave Balance --}}
 <div class="row g-3 mt-1">
     <div class="col-12">
+        
         <div class="info-card">
             <div class="info-title">Leave Balance</div>
             <div class="row g-3">
@@ -381,11 +382,19 @@
 {{-- Leave History --}}
 <div class="row g-3 mt-1">
     <div class="col-12">
-        <div class="info-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="info-title mb-0">Leave History</div>
-                <span class="text-muted" style="font-size:0.8rem;">{{ $leaves->total() }} records</span>
-            </div>
+      <div class="info-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="info-title mb-0">Leave History</div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted" style="font-size:0.8rem;">{{ $leaves->total() }} records</span>
+            <a href="{{ route('hr_admin.employee.export.csv', $employee->id) }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa fa-file-csv"></i> Export to CSV
+            </a>
+        </div>
+    </div>
+    
+          
 
             <div class="table-responsive">
                 <table class="table mb-0">

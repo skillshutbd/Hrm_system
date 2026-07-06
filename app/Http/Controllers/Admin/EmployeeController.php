@@ -180,6 +180,112 @@ class EmployeeController extends Controller
     ));
 }
 
+public function empexportCsv(Employee $employee)
+{
+    $employee->load('department');
+
+    $leaveTypes = LeaveType::where('is_active', 1)->get();
+
+    $usedByType = Leave::where('employee_id', $employee->id)
+        ->where('status', 'approved')
+        ->selectRaw('leave_type_id, SUM(duration) as used_days')
+        ->groupBy('leave_type_id')
+        ->pluck('used_days', 'leave_type_id');
+
+    $annual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'annual'));
+    $sick   = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'sick'));
+    $casual = $leaveTypes->first(fn($t) => str_contains(strtolower($t->name), 'casual'));
+
+    $annualUsed = $annual ? ($usedByType[$annual->id] ?? 0) : 0;
+    $sickUsed   = $sick   ? ($usedByType[$sick->id]   ?? 0) : 0;
+    $casualUsed = $casual ? ($usedByType[$casual->id]  ?? 0) : 0;
+
+    $annualBalance = $annual ? max(0, $annual->days_allowed - $annualUsed) : 0;
+    $casualBalance = $casual ? max(0, $casual->days_allowed - $casualUsed) : 0;
+    $sickBalance   = $sick   ? max(0, $sick->days_allowed - $sickUsed)     : 0;
+
+    $totalAllowed    = $leaveTypes->sum('days_allowed');
+    $totalUsed       = $usedByType->sum();
+    $remainingLeaves = max(0, $totalAllowed - $totalUsed);
+
+    $leaves = Leave::where('employee_id', $employee->id)
+        ->with('leaveType')
+        ->latest()
+        ->get();
+
+    $fileName = 'employee_' . $employee->employee_id . '_report.csv';
+
+    $headers = [
+        'Content-Type'        => 'text/csv',
+        'Content-Disposition' => "attachment; filename=\"$fileName\"",
+    ];
+
+    $callback = function () use (
+        $employee, $leaves,
+        $annualUsed, $sickUsed, $casualUsed,
+        $annualBalance, $casualBalance, $sickBalance,
+        $remainingLeaves
+    ) {
+        $file = fopen('php://output', 'w');
+
+        // UTF-8 BOM (Excel-এ বাংলা/স্পেশাল ক্যারেক্টার ঠিকভাবে দেখানোর জন্য)
+        fputs($file, "\xEF\xBB\xBF");
+
+        // ===== Profile Section =====
+        fputcsv($file, ['EMPLOYEE PROFILE']);
+        fputcsv($file, [
+            'Employee ID', 'Name', 'Email', 'Phone', 'Department',
+            'Designation', 'Role', 'Status', 'Hire Date', 'Gender',
+            'Blood Group', 'Address',
+        ]);
+        fputcsv($file, [
+            $employee->employee_id,
+            $employee->name,
+            $employee->email,
+            $employee->phone,
+            $employee->department->name ?? 'N/A',
+            $employee->designation,
+            $employee->role,
+            $employee->status,
+            $employee->hire_date,
+            $employee->gender,
+            $employee->blood_group,
+            $employee->address,
+        ]);
+
+        fputcsv($file, []); // ফাঁকা লাইন (সেকশন আলাদা করার জন্য)
+
+        // ===== Leave Summary Section =====
+        fputcsv($file, ['LEAVE SUMMARY']);
+        fputcsv($file, ['Leave Type', 'Used Days', 'Balance']);
+        fputcsv($file, ['Annual', $annualUsed, $annualBalance]);
+        fputcsv($file, ['Sick', $sickUsed, $sickBalance]);
+        fputcsv($file, ['Casual', $casualUsed, $casualBalance]);
+        fputcsv($file, ['Total Remaining', '', $remainingLeaves]);
+
+        fputcsv($file, []); // ফাঁকা লাইন
+
+        // ===== Leave History Section =====
+        fputcsv($file, ['LEAVE HISTORY']);
+        fputcsv($file, ['Leave Type', 'Start Date', 'End Date', 'Duration', 'Status', 'Reason']);
+
+        foreach ($leaves as $leave) {
+            fputcsv($file, [
+                $leave->leaveType->name ?? 'N/A',
+                $leave->start_date,
+                $leave->end_date,
+                $leave->duration,
+                $leave->status,
+                $leave->reason,
+            ]);
+        }
+
+        fclose($file);
+    };
+
+    return response()->stream($callback, 200, $headers);
+}
+
     public function edit(Employee $employee)
     {
         $departments = Department::orderBy('name')->get();

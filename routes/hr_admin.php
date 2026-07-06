@@ -22,6 +22,8 @@ Route::get('/hr_admin/employee/create',[EmployeeController::class,'create'])->na
 Route::get('/hr_admin/employee',[EmployeeController::class,'index'])->name('hr_admin.employee.index');
 Route::post('/hr_admin/employee',[EmployeeController::class,'store'])->name('hr_admin.employee.store');
 Route::get('/hr_admin/employee/{employee}', [EmployeeController::class, 'show'])->name('hr_admin.employee.show');
+Route::get('/hr_admin/employee/{employee}/export-csv', [EmployeeController::class, 'empexportCsv'])
+    ->name('hr_admin.employee.export.csv');
 Route::get('/hr_admin/employee/{employee}/edit', [EmployeeController::class, 'edit'])->name('hr_admin.employee.edit');
 Route::put('/hr_admin/employee/{employee}', [EmployeeController::class, 'update'])->name('hr_admin.employee.update');
 Route::delete('/hr_admin/employee/{employee}', [EmployeeController::class, 'destroy'])->name('hr_admin.employee.destroy');
