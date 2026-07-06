@@ -268,6 +268,90 @@ public function leaveHistory(Request $request)
     return view('hr.leave.history', compact('leaves', 'leaveTypes'));
 }
 
+public function leaveHistoryExportCsv(Request $request)
+{
+    $query = Leave::with(['employee.department', 'leaveType', 'requester'])
+        ->latest();
+
+    // একই ফিল্টারগুলো leaveHistory() থেকে অবিকল কপি করা
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    if ($request->filled('leave_type_id')) {
+        $query->where('leave_type_id', $request->leave_type_id);
+    }
+
+    if ($request->filled('requester_type')) {
+        $query->where('requester_type', $request->requester_type);
+    }
+
+    if ($request->filled('from_date')) {
+        $query->whereDate('from_date', '>=', $request->from_date);
+    }
+    if ($request->filled('to_date')) {
+        $query->whereDate('to_date', '<=', $request->to_date);
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->whereHas('employee', function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        });
+    }
+
+    // এক্সপোর্টে সব ম্যাচিং রেকর্ড লাগবে, pagination ছাড়া
+    $leaves = $query->get();
+
+    $fileName = 'leave_history_' . now()->format('Y-m-d_His') . '.csv';
+
+    $headers = [
+        'Content-Type'        => 'text/csv',
+        'Content-Disposition' => "attachment; filename=\"$fileName\"",
+    ];
+
+    $callback = function () use ($leaves) {
+        $file = fopen('php://output', 'w');
+
+        // UTF-8 BOM যাতে Excel-এ বাংলা/স্পেশাল ক্যারেক্টার ঠিক দেখায়
+        fputs($file, "\xEF\xBB\xBF");
+
+        fputcsv($file, [
+            'Employee Name',
+            'Employee ID',
+            'Department',
+            'Leave Type',
+            'Duration',
+            'From',
+            'To',
+            'Requester Type',
+            'TL Status',
+            'Final Status',
+            'Submitted',
+        ]);
+
+        foreach ($leaves as $leave) {
+            fputcsv($file, [
+                $leave->employee->name ?? 'N/A',
+                $leave->employee->employee_id ?? 'N/A',
+                $leave->employee->department->name ?? 'N/A',
+                $leave->leaveType->name ?? 'N/A',
+                $leave->duration . ' ' . ($leave->duration == 1 ? 'Day' : 'Days'),
+                \Carbon\Carbon::parse($leave->from_date)->format('M d, Y'),
+                \Carbon\Carbon::parse($leave->to_date)->format('M d, Y'),
+                ucfirst($leave->requester_type ?? 'N/A'),
+                ucfirst(str_replace('_', ' ', $leave->tl_status ?? 'pending')),
+                ucfirst($leave->status),
+                optional($leave->created_at)->format('M d, Y'),
+            ]);
+        }
+
+        fclose($file);
+    };
+
+    return response()->stream($callback, 200, $headers);
+}
+
 public function destroy_leave(Leave $leave)
 {
     $leave->delete();

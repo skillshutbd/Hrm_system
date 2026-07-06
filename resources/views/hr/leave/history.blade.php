@@ -188,7 +188,11 @@
                     <i class="bi bi-funnel"></i> Filter
                 </button>
                 <a href="{{ route('hr_admin.leave.history') }}" class="btn-clear-filter">Clear</a>
+                <a href="{{ route('hr_admin.leave.history.export.csv', request()->query()) }}" class="btn-filter">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                </a>
             </div>
+            
         </div>
     </form>
 </div>

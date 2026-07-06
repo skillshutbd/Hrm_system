@@ -32,6 +32,7 @@ Route::get('/hr_admin/leave',[LeaveController::class,'create'])->name('hr_admin.
  Route::post('/hr_admin/leave',       [LeaveController::class, 'store'])->name('leave.store');
 
   Route::get('/leave/history', [HrAdminController::class, 'leaveHistory'])->name('hr_admin.leave.history');
+  Route::get('/leave/history/export-csv', [HrAdminController::class, 'leaveHistoryExportCsv'])->name('hr_admin.leave.history.export.csv');
  
     // // HR এর কাছে আসা TL এর leave review (recommend / reject)
     // Route::get('/hr_admin/leave/tl-review',                  [LeaveController::class, 'pendingTlLeaves'])->name('leave.tl_review');
