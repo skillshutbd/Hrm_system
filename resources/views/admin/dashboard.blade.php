@@ -297,17 +297,15 @@
     @endif
 
     {{-- Page Header --}}
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
-        <div>
-            <h1 class="page-title mb-1">Admin Dashboard</h1>
-            <p class="page-subtitle text-muted mb-0">Skills Hut Ltd</p>
-        </div>
-        <div class="d-flex gap-2 w-100 w-sm-auto">
-            <a href="{{ url()->current() }}" class="btn btn-brand d-flex align-items-center gap-2 text-decoration-none flex-grow-1 flex-sm-grow-0">
-                <i class="bi bi-arrow-clockwise"></i> Refresh Data
-            </a>
-        </div>
+   <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="page-title mb-1">Admin Dashboard</h1>
+        <p class="page-subtitle text-muted mb-0">Skills Hut Ltd</p>
     </div>
+    <a href="{{ url()->current() }}" class="btn btn-brand d-flex align-items-center gap-2 text-decoration-none">
+        <i class="bi bi-arrow-clockwise"></i> Refresh Data
+    </a>
+</div>
 
     {{-- KPI Cards --}}
     <div class="row g-3 g-md-4 mb-4">
