@@ -18,14 +18,14 @@ Route::middleware('auth')->group(function () {
   Route::put('admin/profile', [AdminAuthController::class, 'update'])->name('profile.update');
 
 
-
-    // Department Routes
-    Route::get('/admin/department', [DepartmentController::class, 'index'])->name('admin.department.index');
-    Route::get('/admin/department/create', [DepartmentController::class, 'create'])->name('admin.department.create');
-    Route::post('/admin/department', [DepartmentController::class, 'store'])->name('admin.department.store');
-    Route::get('/admin/department/{id}/edit', [DepartmentController::class, 'edit'])->name('admin.department.edit');
-    Route::put('/admin/department/{id}', [DepartmentController::class, 'update'])->name('admin.department.update');
-    Route::delete('/admin/department/{id}', [DepartmentController::class, 'destroy'])->name('admin.department.destroy');
+// Department Routes
+Route::get('/admin/department', [DepartmentController::class, 'index'])->name('admin.department.index');
+Route::get('/admin/department/create', [DepartmentController::class, 'create'])->name('admin.department.create');
+Route::post('/admin/department', [DepartmentController::class, 'store'])->name('admin.department.store');
+Route::get('/admin/department/{id}/edit', [DepartmentController::class, 'edit'])->name('admin.department.edit');
+Route::put('/admin/department/{id}', [DepartmentController::class, 'update'])->name('admin.department.update');
+Route::patch('/admin/department/{id}/toggle-status', [DepartmentController::class, 'toggleStatus'])->name('admin.department.toggle-status');
+Route::delete('/admin/department/{id}', [DepartmentController::class, 'destroy'])->name('admin.department.destroy');
 // Employee Routes
     Route::get('/admin/employee', [SidebarController::class, 'Employee'])->name('admin.employee.index');
     Route::get('/admin/teamlead', [SidebarController::class, 'TeamLead'])->name('admin.teamlead.index');
@@ -40,6 +40,10 @@ Route::middleware('auth')->group(function () {
 Route::delete('/admin/employee/{employee}', [EmployeeController::class, 'destroy'])->name('admin.employee.destroy');
     Route::put('/admin/employee/{employee}/approve', [EmployeeController::class, 'approve'])->name('admin.employee.approve');
     Route::put('/admin/employee/{employee}/reject', [EmployeeController::class, 'reject'])->name('admin.employee.reject');
+    
+    
+    Route::get('employees/export/csv', [EmployeeController::class, 'exportCsv'])
+    ->name('employee.export-csv');
 
     
 // export আগে
@@ -47,19 +51,23 @@ Route::get('/leave/export-csv', [SidebarController::class, 'exportLeaveCsv'])->n
     Route::get('/employee/{employee}', [EmployeeController::class, 'show'])->name('employee.show');
     Route::delete('/admin/employee/{employee}', [EmployeeController::class, 'destroy'])->name('admin.employee.destroy');
 
-    Route::get('/leave/{leave}', [SidebarController::class, 'show_leave'])
-    ->name('admin.leave.show');
+// TL মোড চালু/বন্ধ: tl.enabled-এর বাইরে, শুধু Super Admin
+Route::put('/settings', [EmployeeController::class, 'updateTlMode'])
+    ->middleware('auth:web')
+    ->name('admin.settings.update');
 
-    
-
-
-// Team Lead Assignment Routes    
+// Team Lead Assignment Routes (শুধু Super Admin, TL মডিউল চালু থাকলে)
+Route::middleware(['auth:web', 'tl.enabled'])->group(function () {
 
     Route::post('/tl-assignment/{employee}/toggle', [EmployeeController::class, 'toggleTeamLead'])
-    ->name('admin.tl-assignment.toggle');
+        ->name('admin.tl-assignment.toggle');
 
-    Route::PUT('/tl-assignment/{id}/approve', [EmployeeController::class, 'approveTlRequest'])->name('admin.tl-assignment.approve');
-    Route::PUT('/tl-assignment/{id}/reject', [EmployeeController::class, 'rejectTlRequest'])->name('admin.tl-assignment.reject');
+    Route::put('/tl-assignment/{id}/approve', [EmployeeController::class, 'approveTlRequest'])
+        ->name('admin.tl-assignment.approve');
+
+    Route::put('/tl-assignment/{id}/reject', [EmployeeController::class, 'rejectTlRequest'])
+        ->name('admin.tl-assignment.reject');
+});
 
 //notification routes
 Route::get('/employee/{employee}/creation', [EmployeeController::class, 'EmployeeCreationIndex'])->name('admin.employee.creation_index');
@@ -78,8 +86,10 @@ Route::get('/admin/{leaveType}/edit',[LeaveTypeController::class,'edit'])->name(
 Route::post('/admin/leave_store',[LeaveTypeController::class,'store'])->name('admin.leave.store');
 Route::PUT('/admin/leave_update/{leaveType}',[LeaveTypeController::class,'update'])->name('admin.leave.update');
 Route::delete('/admin/leave/{leaveType}', [LeaveTypeController::class, 'destroy'])->name('admin.leave.destroy');
- Route::get('/admin/leave/history', [SidebarController::class, 'leaveHistory'])->name('admin.leave.history');
+
 
 //admin approval
-Route::patch('/admin/leave/{leave}/approve', [SidebarController::class, 'approveLeave'])->name('admin.leave.approve');
-Route::patch('/admin/leave/{leave}/reject',  [SidebarController::class, 'rejectLeave'])->name('admin.leave.reject');
+Route::patch('/leave/{leave}/approve', [SidebarController::class, 'approveLeave'])->name('admin.leave.approve');
+Route::patch('/leave/{leave}/reject',  [SidebarController::class, 'rejectLeave'])->name('admin.leave.reject');
+
+
