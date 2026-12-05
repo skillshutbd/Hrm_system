@@ -10,21 +10,27 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('leaves', function (Blueprint $table) {
-            // HR-এর কোনো employee_id নেই, তাই এটাকে nullable করা হলো
+            // HR-এর কোনো employee_id নেই, তাই nullable করা হলো
             $table->foreignId('employee_id')->nullable()->change();
 
-            // কে leave রিকুয়েস্ট করেছে তা ট্র্যাক করার জন্য (employee / tl / hr)
-            $table->string('requester_type')->default('employee')->after('employee_id');
-            $table->unsignedBigInteger('requester_id')->nullable()->after('requester_type');
+            // কে leave রিকুয়েস্ট করেছে তা ট্র্যাক করার জন্য
+            if (!Schema::hasColumn('leaves', 'requester_type')) {
+                $table->string('requester_type')->default('employee')->after('employee_id');
+            }
+
+            if (!Schema::hasColumn('leaves', 'requester_id')) {
+                $table->unsignedBigInteger('requester_id')->nullable()->after('requester_type');
+            }
 
             // TL-এর leave এর ক্ষেত্রে HR এর recommendation ট্র্যাক করার জন্য
-            $table->enum('hr_status', ['pending', 'recommended', 'rejected'])
-                  ->nullable()
-                  ->after('tl_status');
+            if (!Schema::hasColumn('leaves', 'hr_status')) {
+                $table->enum('hr_status', ['pending', 'recommended', 'rejected'])
+                      ->nullable()
+                      ->after('tl_status');
+            }
         });
 
-        // পুরনো (existing) রো-গুলোর জন্য requester_id ব্যাকফিল করা,
-        // যেহেতু এতদিন সব leave employee_id দিয়েই সাবমিট হয়েছে
+        // পুরনো রো-গুলোর জন্য requester_id ব্যাকফিল করা
         DB::table('leaves')
             ->where('requester_type', 'employee')
             ->whereNotNull('employee_id')
@@ -35,8 +41,6 @@ return new class extends Migration
     {
         Schema::table('leaves', function (Blueprint $table) {
             $table->dropColumn(['requester_type', 'requester_id', 'hr_status']);
-
-           
         });
     }
 };
