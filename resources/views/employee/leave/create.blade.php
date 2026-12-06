@@ -202,6 +202,7 @@
         transition: background 0.2s;
     }
     .btn-submit:hover { background: #E04B1A; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 </style>
 @endpush
 
@@ -224,19 +225,29 @@
     </div>
     <div class="notice-box" style="max-width:380px;">
         <i class="bi bi-info-circle-fill"></i>
-    <span><strong>Note:</strong> Your leave request will be sent to your manager for approval.</span>
+        <span><strong>Note:</strong> Your leave request will be reviewed by your Team Lead (if applicable), then HR, and finally the Super Admin.</span>
     </div>
 </div>
 
 {{-- Form --}}
 <div class="form-card">
 
-@if(session('error'))
-    <div class="alert alert-danger py-2 px-3 mb-3 rounded-3" style="font-size:0.88rem;">
-        <i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}
-    </div>
-@endif
-   <form action="{{ route('employee.leave_request.store') }}" method="POST" enctype="multipart/form-data">
+    {{-- Flash error / validation errors --}}
+    @if(session('error'))
+        <div class="alert alert-danger mb-3">{{ session('error') }}</div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger mb-3">
+            <ul class="mb-0">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('employee.leave_request.store') }}" method="POST" enctype="multipart/form-data" id="leaveForm">
         @csrf
 
         {{-- Leave Type + Balance --}}
@@ -246,15 +257,20 @@
                 <select name="leave_type_id" id="leaveTypeSelect"
                         class="form-select @error('leave_type_id') is-invalid @enderror"
                         required onchange="updateBalance(this)">
-                    <option value="" disabled selected>Select leave type</option>
+                    <option value="" disabled {{ old('leave_type_id') ? '' : 'selected' }}>Select leave type</option>
                     @foreach($leaveTypes ?? [] as $type)
-                       <option value="{{ $type->id }}"
-        data-available="{{ $type->days_allowed ?? 0 }}"
-        data-used="0"
-        data-pending="0"
-        {{ old('leave_type_id') == $type->id ? 'selected' : '' }}>
-    {{ $type->name }}
-</option>
+                        @php
+                            $usedDays    = $usedByType[$type->id] ?? 0;
+                            $pendingDays = $pendingByType[$type->id] ?? 0;
+                            $availDays   = max(0, ($type->days_allowed ?? 0) - $usedDays);
+                        @endphp
+                        <option value="{{ $type->id }}"
+                                data-available="{{ $availDays }}"
+                                data-used="{{ $usedDays }}"
+                                data-pending="{{ $pendingDays }}"
+                                {{ old('leave_type_id') == $type->id ? 'selected' : '' }}>
+                            {{ $type->name }}
+                        </option>
                     @endforeach
                 </select>
                 @error('leave_type_id')
@@ -266,7 +282,7 @@
                 <div class="balance-bar" id="balanceBar">
                     <div class="balance-item">
                         <div class="balance-item-label">Available</div>
-                        <div class="balance-item-value" id="balAvailable">  {{ $remainingLeaves ?? 0 }}<span> total</span></div>
+                        <div class="balance-item-value" id="balAvailable">{{ $remainingLeaves ?? 0 }}<span style="font-size:0.75rem;font-weight:600;color:#7F7F7F;"> total</span></div>
                     </div>
                     <div class="balance-item">
                         <div class="balance-item-label">Used</div>
@@ -328,7 +344,7 @@
                        onchange="showFileName(this)">
                 <div class="upload-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
                 <div class="upload-title">Click to upload or drag and drop</div>
-                <div class="upload-sub">Medical certificate, travel bookings or other supporting docs (PDF, JPG up to 5MB)</div>
+                <div class="upload-sub">Medical certificate, travel bookings or other supporting docs (PDF, JPG, PNG up to 5MB)</div>
                 <div class="upload-file-name" id="uploadFileName"></div>
             </div>
             @error('attachment')
@@ -340,15 +356,11 @@
 
         {{-- Actions --}}
         <div class="d-flex justify-content-end gap-3">
-            <a href="#" class="btn-cancel">Cancel</a>
-            <button type="submit" class="btn-submit">
+            <a href="{{ route('employee.dashboard') }}" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-submit" id="submitBtn">
                 <i class="bi bi-send"></i> Submit Request
             </button>
         </div>
-
-      
-
-
     </form>
 </div>
 
@@ -358,13 +370,15 @@
 <script>
     function updateBalance(select) {
         const opt = select.options[select.selectedIndex];
-        const available = opt.dataset.available ?? '—';
-        const used      = opt.dataset.used      ?? '—';
-        const pending   = opt.dataset.pending   ?? '—';
+        if (!opt || !opt.dataset) return;
 
-        document.getElementById('balAvailable').textContent = available !== '—' ? available + ' Days' : '—';
-        document.getElementById('balUsed').textContent      = used      !== '—' ? used      + ' Days' : '—';
-        document.getElementById('balPending').textContent   = pending   !== '—' ? pending   + ' Days' : '—';
+        const available = opt.dataset.available;
+        const used      = opt.dataset.used;
+        const pending   = opt.dataset.pending;
+
+        document.getElementById('balAvailable').textContent = (available ?? '—') + ' Days';
+        document.getElementById('balUsed').textContent      = (used ?? '—')      + ' Days';
+        document.getElementById('balPending').textContent   = (pending ?? '—')   + ' Days';
     }
 
     function calcDuration() {
@@ -374,13 +388,13 @@
 
         if (!from || !to) { box.classList.remove('visible'); return; }
 
-        let start = new Date(from);
-        let end   = new Date(to);
+        const start = new Date(from);
+        const end   = new Date(to);
         if (end < start) { box.classList.remove('visible'); return; }
 
         // Count weekdays only (exclude Sat & Sun)
         let days = 0;
-        let cur  = new Date(start);
+        const cur = new Date(start);
         while (cur <= end) {
             const day = cur.getDay();
             if (day !== 0 && day !== 6) days++;
@@ -399,10 +413,32 @@
         }
     }
 
-    // Drag and drop styling
+    // Drag and drop
     const zone = document.getElementById('uploadZone');
     zone.addEventListener('dragover',  e => { e.preventDefault(); zone.style.borderColor = '#FF5E2B'; });
     zone.addEventListener('dragleave', () => { zone.style.borderColor = '#E2B8B0'; });
-    zone.addEventListener('drop',      e => { e.preventDefault(); zone.style.borderColor = '#E2B8B0'; });
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.borderColor = '#E2B8B0';
+        if (e.dataTransfer.files.length) {
+            const input = document.getElementById('fileInput');
+            input.files = e.dataTransfer.files;
+            showFileName(input);
+        }
+    });
+
+    // Prevent double submit
+    document.getElementById('leaveForm').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Submitting...';
+    });
+
+    // Restore balance + duration after validation error (old input)
+    document.addEventListener('DOMContentLoaded', function () {
+        const select = document.getElementById('leaveTypeSelect');
+        if (select.value) updateBalance(select);
+        calcDuration();
+    });
 </script>
 @endpush
